@@ -98,8 +98,8 @@ h2 {
 }
 
 h1 {
-  max-width: 22ch;
-  font-size: clamp(30px, 6vw, 44px);
+  max-width: 18ch;
+  font-size: clamp(34px, 6vw, 56px);
 }
 
 h2 {
@@ -141,6 +141,83 @@ a:hover {
 
 .muted {
   color: var(--color-text-muted);
+}
+
+/* The hero sits on the canvas, not on a plane like the sections under it. */
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: center;
+  gap: 32px;
+  padding: 48px 0 32px;
+  background: none;
+  border-radius: 0;
+}
+
+.lead {
+  font-size: 17px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.example {
+  min-width: 0;
+  margin: 0;
+}
+
+.example-card {
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.question {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: var(--color-surface-2);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.example ol {
+  margin: 16px 0 0;
+  padding: 16px 0 0 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.example li span {
+  display: block;
+  font-size: 12px;
+}
+
+figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.features {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--color-border-strong);
+  list-style: none;
+}
+
+.features h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
 }
 
 .panel {
@@ -230,6 +307,12 @@ code {
 .button.main:hover {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
+}
+
+.button.large {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
 }
 
 .button.small {

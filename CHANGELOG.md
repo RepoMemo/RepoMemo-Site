@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.1 (2026-12-22)
+
+The page opens with what RepoMemo is
+
+### Changed
+- The page starts with a hero: what RepoMemo is, buttons to the downloads and to GitHub, an example of a cited answer, and what you can keep, search and ask. Before, it was a short text box above the downloads.
+
+### Checks
+- `npm run typecheck`, `npm test` and a build pass. The light theme was looked at in headless Edge at 1280 and 500 pixels wide.
+- Not run: the dark theme, the page with a published release, the Pages workflow.
+
 ## v0.1.0 (2026-12-22)
 
 Download page for the personal edition
