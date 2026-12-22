@@ -1,0 +1,225 @@
+import { AppleLogo, CheckCircle, DownloadSimple, LinuxLogo, Moon, Sun, UploadSimple, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
+import { useRef, useState, type DragEvent } from "react";
+import releaseData from "./release.json";
+
+type File_ = { name: string; os: string; label: string; size: number; url: string; sha256: string };
+type Release = { version: string; date: string; url: string; sumsUrl: string; files: File_[] };
+
+const { repo, release } = releaseData as { repo: string; release: Release | null };
+
+const github = `https://github.com/${repo}`;
+const doc = (path: string) => `${github}/blob/main/${path}`;
+
+const SYSTEMS = [
+  { id: "windows", name: "Windows", Icon: WindowsLogo, missing: "The first Windows download arrives with the next release." },
+  { id: "macos", name: "macOS", Icon: AppleLogo, missing: "The personal edition is not available for macOS yet." },
+  { id: "linux", name: "Linux", Icon: LinuxLogo, missing: "The personal edition is not available for Linux yet." },
+];
+
+const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [state, setState] = useState("Copy");
+  const copy = () => {
+    navigator.clipboard
+      .writeText(value)
+      .then(() => setState("Copied"), () => setState("Copy failed"))
+      .finally(() => setTimeout(() => setState("Copy"), 2000));
+  };
+  return (
+    <button type="button" className="button small" onClick={copy} aria-label={`Copy ${label}`}>
+      <span aria-live="polite">{state}</span>
+    </button>
+  );
+}
+
+function Downloads() {
+  return (
+    <section id="download" aria-labelledby="download-title">
+      <h2 id="download-title">Download</h2>
+      <p className="muted">
+        {release ? (
+          <>
+            Version <a href={release.url}>{release.version}</a>, published {new Date(release.date).toLocaleDateString("en", { dateStyle: "long" })}. The newest release
+            is the supported one: it gets the security fixes.
+          </>
+        ) : (
+          "There is no release to download yet. The first one will appear here with its checksums."
+        )}
+      </p>
+      {SYSTEMS.map(({ id, name, Icon, missing }) => {
+        const files = release?.files.filter((file) => file.os === id) ?? [];
+        return (
+          <div className="panel" key={id}>
+            <h3>
+              <Icon size={18} aria-hidden /> {name}
+            </h3>
+            {files.length === 0 && <p className="muted">{missing}</p>}
+            {files.map((file, index) => (
+              <div className="file" key={file.name}>
+                <div className="file-head">
+                  <div>
+                    <strong>{file.label}</strong>
+                    <span className="muted">
+                      {file.name} · {megabytes(file.size)}
+                    </span>
+                  </div>
+                  <a className={index === 0 ? "button main" : "button"} href={file.url}>
+                    <DownloadSimple size={16} aria-hidden /> Download
+                  </a>
+                </div>
+                <div className="hash">
+                  <span className="muted">SHA-256</span>
+                  <code>{file.sha256}</code>
+                  <CopyButton value={file.sha256} label={`the SHA-256 of ${file.name}`} />
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+type Check = { state: "idle" } | { state: "busy" } | { state: "match"; name: string } | { state: "differs"; sha256: string } | { state: "failed" };
+
+function FileCheck({ files }: { files: File_[] }) {
+  const [check, setCheck] = useState<Check>({ state: "idle" });
+  // Only the answer for the last file chosen is shown.
+  const latest = useRef(0);
+
+  const verify = async (chosen: Blob | undefined) => {
+    if (!chosen) return;
+    const run = ++latest.current;
+    setCheck({ state: "busy" });
+    let next: Check;
+    try {
+      // shortcut: reads the whole file into memory, fine for installers; hash in chunks if downloads pass a few hundred MB.
+      const digest = await crypto.subtle.digest("SHA-256", await chosen.arrayBuffer());
+      const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const match = files.find((file) => file.sha256 === sha256);
+      next = match ? { state: "match", name: match.name } : { state: "differs", sha256 };
+    } catch {
+      next = { state: "failed" };
+    }
+    if (run === latest.current) setCheck(next);
+  };
+
+  const drop = (event: DragEvent) => {
+    event.preventDefault();
+    void verify(event.dataTransfer.files[0]);
+  };
+
+  return (
+    <section aria-labelledby="check-title">
+      <h2 id="check-title">Check your download</h2>
+      <p className="muted">The file is read by your browser and is not sent anywhere.</p>
+      <label className="drop" onDragOver={(event) => event.preventDefault()} onDrop={drop}>
+        <UploadSimple size={32} aria-hidden />
+        <span>Drop the downloaded file here, or choose it</span>
+        <input type="file" onChange={(event) => void verify(event.target.files?.[0])} onClick={(event) => (event.currentTarget.value = "")} />
+      </label>
+      <div role="status">
+        {check.state === "busy" && <p className="muted">Checking…</p>}
+        {check.state === "match" && (
+          <p className="result">
+            <CheckCircle size={18} weight="fill" className="success" aria-hidden /> This is {check.name}, exactly as published.
+          </p>
+        )}
+        {check.state === "differs" && (
+          <p className="result">
+            <WarningCircle size={18} weight="fill" className="danger" aria-hidden />
+            <span>
+              This file matches none of the downloads for this version. Do not run it. Its SHA-256 is <code>{check.sha256}</code>
+            </span>
+          </p>
+        )}
+        {check.state === "failed" && <p className="result">This browser could not check the file. Use a command below.</p>}
+      </div>
+    </section>
+  );
+}
+
+function Commands() {
+  const windows = release?.files.find((file) => file.os === "windows")?.name ?? "RepoMemo-Personal_<version>_x64-setup.exe";
+  const commands = [
+    ["Windows (PowerShell)", `Get-FileHash .\\${windows} -Algorithm SHA256`],
+    ["Check that this project built it (GitHub CLI)", `gh attestation verify .\\${windows} --repo ${repo}`],
+  ];
+  return (
+    <section aria-labelledby="commands-title">
+      <h2 id="commands-title">Check it yourself</h2>
+      <p className="muted">
+        Compare the result with the SHA-256 above{release && <> or with <a href={release.sumsUrl}>SHA256SUMS</a></>}. The second command also proves which workflow and
+        commit built the file.
+      </p>
+      {commands.map(([title, command]) => (
+        <div className="command" key={title}>
+          <span>{title}</span>
+          <div className="hash">
+            <code>{command}</code>
+            <CopyButton value={command} label={title} />
+          </div>
+        </div>
+      ))}
+      <p className="muted">
+        The Windows files are not signed with a code-signing certificate yet, so SmartScreen warns the first time. Once the checksum matches, choose <b>More info</b>,
+        then <b>Run anyway</b>.
+      </p>
+    </section>
+  );
+}
+
+export function App() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const toggle = () => {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+    setDark(!dark);
+  };
+
+  return (
+    <>
+      <header>
+        <img className="logo light-only" src="./RM-logofull.svg" alt="RepoMemo" />
+        <img className="logo dark-only" src="./RM-logofull-dark.svg" alt="RepoMemo" />
+        <nav>
+          <a href="#download">Download</a>
+          <a href={doc("docs/PERSONAL.md")}>Guide</a>
+          <a href={github}>GitHub</a>
+          <button type="button" className="button small" onClick={toggle} aria-label={dark ? "Use the light theme" : "Use the dark theme"}>
+            {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+          </button>
+        </nav>
+      </header>
+      <main>
+        <section className="hero">
+          <h1>Your technical knowledge, on your own computer</h1>
+          <p>
+            RepoMemo keeps your notes, files and git repositories in one place and makes them searchable. With a local model, ask questions and get answers that cite
+            the file and lines they came from.
+          </p>
+          <p className="muted">The personal edition needs no account and no server to set up. Open source, and an early version: not yet 1.0.</p>
+        </section>
+        <Downloads />
+        {release && <FileCheck files={release.files} />}
+        <Commands />
+        <section aria-labelledby="team-title">
+          <h2 id="team-title">For a team</h2>
+          <p className="muted">
+            Run RepoMemo on your own server, with workspaces and roles. <a href={doc("docs/INSTALL.md")}>Install it for a team</a>.
+          </p>
+        </section>
+      </main>
+      <footer>
+        <a href={doc("LICENSE")}>MIT license</a>
+        <a href={doc("PRIVACY.md")}>Privacy</a>
+        <a href={doc("SECURITY.md")}>Security</a>
+        <a href={doc("SUPPORT.md")}>Support</a>
+        <a href={doc("TRADEMARK.md")}>Name and logo</a>
+      </footer>
+    </>
+  );
+}
