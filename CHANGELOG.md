@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.1.4 (2026-12-22)
+
+The logo animation plays while the page loads
+
+### Changed
+- The logo animation is now the loading screen. It stays until the mark is whole, about two seconds, also on a fast connection. With reduced motion it goes at once.
+- The logomark at the top of the page stands still and is much bigger.
+
+### Removed
+- The "Open source. Runs on your computer." label and the "An illustration with example content." line.
+
+### Checks
+- `npm run typecheck`, `npm test` and a build pass. Looked at in headless Edge: one frame of the loader, and the page after it at 1440 and 500 pixels wide.
+- Not run: the Pages workflow, and the loader played through in a browser, in the dark theme or with reduced motion.
+
 ## v0.1.3 (2026-12-22)
 
 The logo builds itself above a dotted hero

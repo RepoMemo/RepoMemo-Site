@@ -6,11 +6,20 @@ import { App } from "./App";
 import "./styles.css";
 import "./landing.css";
 
-// Light unless the visitor chose dark here before.
-if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
   </StrictMode>,
+);
+
+// The loader from index.html stays until the mark is whole (64% of its 3.2 seconds), so it is seen on a fast
+// connection too. A slower page drops it as soon as this runs, and with reduced motion it goes at once.
+const loader = document.getElementById("loader")!;
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+setTimeout(
+  () => {
+    loader.classList.add("done");
+    setTimeout(() => loader.remove(), 300);
+  },
+  still ? 0 : Math.max(0, 2200 - performance.now()),
 );

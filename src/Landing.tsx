@@ -1,5 +1,5 @@
 // The part of the page that shows what RepoMemo is. The pictures of the product are illustrations with
-// made-up content, and say so; what they claim is in RepoMemo's README, PRIVACY.md and docs/PERSONAL.md.
+// made-up content; what they claim is in RepoMemo's README, PRIVACY.md and docs/PERSONAL.md.
 import {
   Brain,
   ChatText,
@@ -20,7 +20,7 @@ import {
   Notebook,
   ShieldCheck,
 } from "@phosphor-icons/react";
-import { BrandLoader } from "./BrandLoader";
+import { BrandMark } from "./BrandMark";
 
 const SOURCES = [
   { name: "Git repositories", Icon: GitBranch },
@@ -54,7 +54,7 @@ const STEPS = [
 
 function ProductWindow() {
   return (
-    <figure className="showcase">
+    <div className="showcase">
       <div
         className="window"
         role="img"
@@ -125,18 +125,14 @@ function ProductWindow() {
           </div>
         </div>
       </div>
-      <figcaption className="muted">An illustration with example content.</figcaption>
-    </figure>
+    </div>
   );
 }
 
 export function Hero({ windows, github }: { windows: boolean; github: string }) {
   return (
     <section className="bare hero" aria-labelledby="hero-title">
-      <BrandLoader />
-      <p className="pill">
-        <ShieldCheck size={16} aria-hidden /> Open source. Runs on your computer.
-      </p>
+      <BrandMark />
       <h1 id="hero-title">Your technical knowledge, on your own computer</h1>
       <p className="lead">
         Stop hunting through repositories, documents and old notes. RepoMemo keeps them in one place, makes them searchable, and shows the source behind every answer.
