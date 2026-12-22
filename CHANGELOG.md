@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.6 (2026-12-22)
+
+The rolling headline keeps its words whole
+
+### Fixed
+- A phrase in the headline is no longer cut at its sides while it rolls in, and there is no wide gap after "Your".
+
+### Changed
+- The pattern behind the hero is a dim grid of lines instead of dots.
+
+### Checks
+- `npm run typecheck` and `npm test` pass. In headless Edge in real time, all five phrases at rest sit one space after "Your" and centred; frames were looked at mid-roll, and in both themes.
+- Not run: a build, the Pages workflow.
+
 ## v0.1.5 (2026-12-22)
 
 The headline rolls through what you can keep

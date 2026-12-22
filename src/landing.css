@@ -18,7 +18,7 @@ section.hero {
   padding-top: 72px;
 }
 
-/* A light grey dot pattern across the whole window, from behind the header, fading out further down. */
+/* A dim grid of lines across the whole window, from behind the header, fading out further down. */
 .hero::before {
   content: "";
   position: absolute;
@@ -28,7 +28,10 @@ section.hero {
   left: 50%;
   width: 100vw;
   transform: translateX(-50%);
-  background: radial-gradient(var(--color-border-strong) 1.5px, transparent 1.5px) 0 0 / 24px 24px;
+  background:
+    linear-gradient(to right, var(--color-border-strong) 1px, transparent 1px) 50% 0 / 48px 48px,
+    linear-gradient(to bottom, var(--color-border-strong) 1px, transparent 1px) 50% 0 / 48px 48px;
+  opacity: 0.45;
   mask-image: linear-gradient(#000 55%, transparent);
 }
 
@@ -51,38 +54,41 @@ h1 {
   line-height: 1.18;
 }
 
-/* The changing words: stacked in one cell, and only the one in the slot shows. */
+/* The changing words. Only up and down is clipped, with room for descenders: a phrase is never cut at its sides. */
 .rotator {
-  display: inline-grid;
-  /* The column is the slot, not the longest phrase, so each phrase sits in the middle of it. */
-  grid-template-columns: 100%;
-  justify-items: center;
-  overflow: hidden;
-  vertical-align: top;
+  position: relative;
+  display: inline-block;
   color: var(--color-accent);
   white-space: nowrap;
-  transition: width 0.5s ease;
+  clip-path: inset(0 -100% -0.12em);
 }
 
-.rotator span {
-  grid-area: 1 / 1;
-  padding: 0 0.04em;
+.sizer {
+  visibility: hidden;
+}
+
+.word {
+  position: absolute;
+  top: 0;
+  left: 50%;
   opacity: 0;
-  transform: translateY(100%);
+  transform: translate(-50%, 100%);
 }
 
-.rotator .current,
-.rotator .previous {
-  transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1), opacity 0.5s;
+.word.current,
+.word.previous {
+  transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1), opacity 0.4s;
 }
 
-.rotator .current {
+.word.current {
   opacity: 1;
-  transform: none;
+  transform: translate(-50%, 0);
 }
 
-.rotator .previous {
-  transform: translateY(-100%);
+/* The one leaving goes quickly, before a longer phrase could be seen over "Your". */
+.word.previous {
+  transform: translate(-50%, -100%);
+  transition-duration: 0.5s, 0.15s;
 }
 
 .sr-only {
@@ -473,8 +479,7 @@ mark {
 
 @media (max-width: 560px) {
   .rotator {
-    display: grid;
-    margin: 0 auto;
+    display: block;
   }
 
   h1 br {
