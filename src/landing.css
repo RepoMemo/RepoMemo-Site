@@ -15,7 +15,7 @@ section.bare {
 }
 
 section.hero {
-  padding-top: 24px;
+  padding-top: 72px;
 }
 
 /* A light grey dot pattern across the whole window, from behind the header, fading out further down. */
@@ -45,31 +45,53 @@ header {
   margin: 8px 0;
 }
 
-.brand-mark {
-  width: clamp(140px, 22vw, 216px);
-  height: auto;
-  margin-bottom: 16px;
-}
-
-.brand-mark-side {
-  fill: color-mix(in srgb, var(--color-text) 62%, var(--color-canvas));
-}
-
-.brand-mark-top {
-  fill: color-mix(in srgb, var(--color-text) 28%, var(--color-canvas));
-}
-
-.brand-mark-ribbon {
-  fill: var(--color-text);
-  stroke: var(--color-canvas);
-  stroke-width: 3.2;
-  paint-order: stroke;
-}
-
 h1 {
-  max-width: 20ch;
   margin: 8px 0;
   font-size: clamp(36px, 7vw, 68px);
+  line-height: 1.18;
+}
+
+/* The changing words: stacked in one cell, and only the one in the slot shows. */
+.rotator {
+  display: inline-grid;
+  /* The column is the slot, not the longest phrase, so each phrase sits in the middle of it. */
+  grid-template-columns: 100%;
+  justify-items: center;
+  overflow: hidden;
+  vertical-align: top;
+  color: var(--color-accent);
+  white-space: nowrap;
+  transition: width 0.5s ease;
+}
+
+.rotator span {
+  grid-area: 1 / 1;
+  padding: 0 0.04em;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.rotator .current,
+.rotator .previous {
+  transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1), opacity 0.5s;
+}
+
+.rotator .current {
+  opacity: 1;
+  transform: none;
+}
+
+.rotator .previous {
+  transform: translateY(-100%);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .lead {
@@ -450,6 +472,15 @@ mark {
 }
 
 @media (max-width: 560px) {
+  .rotator {
+    display: grid;
+    margin: 0 auto;
+  }
+
+  h1 br {
+    display: none;
+  }
+
   .window-body {
     grid-template-columns: minmax(0, 1fr);
   }

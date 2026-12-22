@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.1.5 (2026-12-22)
+
+The headline rolls through what you can keep
+
+### Changed
+- "Technical knowledge" in the headline now rolls up to other phrases: git repositories, design decisions, runbooks and notes, documents and PDFs. With reduced motion it stays as it was.
+- The logo in the top bar is bigger.
+
+### Removed
+- The large logomark at the top of the page. The logo animation while loading stays.
+
+### Checks
+- `npm run typecheck`, `npm test` and a build pass. Still frames of several phrases were looked at in headless Edge, at 1440 and 500 pixels wide.
+- Not run: the Pages workflow, and the rolling movement watched in a browser.
+
 ## v0.1.4 (2026-12-22)
 
 The logo animation plays while the page loads

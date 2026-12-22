@@ -20,7 +20,7 @@ import {
   Notebook,
   ShieldCheck,
 } from "@phosphor-icons/react";
-import { BrandMark } from "./BrandMark";
+import { RotatingWords } from "./RotatingWords";
 
 const SOURCES = [
   { name: "Git repositories", Icon: GitBranch },
@@ -132,8 +132,11 @@ function ProductWindow() {
 export function Hero({ windows, github }: { windows: boolean; github: string }) {
   return (
     <section className="bare hero" aria-labelledby="hero-title">
-      <BrandMark />
-      <h1 id="hero-title">Your technical knowledge, on your own computer</h1>
+      <h1 id="hero-title">
+        Your <RotatingWords />
+        <br />
+        on your own computer
+      </h1>
       <p className="lead">
         Stop hunting through repositories, documents and old notes. RepoMemo keeps them in one place, makes them searchable, and shows the source behind every answer.
       </p>
