@@ -12,6 +12,7 @@
   --color-accent-hover: hsl(233 78% 36%);
   --color-success: hsl(152 62% 29%);
   --color-danger: hsl(0 70% 45%);
+  --color-mark: hsl(44 90% 82%);
   --font-ui: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
   --font-display: "Fjalla One", "Arial Narrow", sans-serif;
 }
@@ -29,6 +30,7 @@
   --color-accent-hover: hsl(230 82% 55%);
   --color-success: hsl(152 50% 50%);
   --color-danger: hsl(0 75% 62%);
+  --color-mark: hsl(44 60% 24%);
 }
 
 * {
@@ -45,7 +47,7 @@ body {
 header,
 main,
 footer {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
 }
@@ -97,11 +99,6 @@ h2 {
   letter-spacing: -0.025em;
 }
 
-h1 {
-  max-width: 18ch;
-  font-size: clamp(34px, 6vw, 56px);
-}
-
 h2 {
   font-size: 28px;
 }
@@ -143,81 +140,28 @@ a:hover {
   color: var(--color-text-muted);
 }
 
-/* The hero sits on the canvas, not on a plane like the sections under it. */
-.hero {
+.systems {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  align-items: center;
-  gap: 32px;
-  padding: 48px 0 32px;
-  background: none;
-  border-radius: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 16px;
 }
 
-.lead {
-  font-size: 17px;
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 16px;
 }
 
-.actions {
+.pair > section {
+  min-width: 0;
+}
+
+.team {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 24px 0 16px;
-}
-
-.example {
-  min-width: 0;
-  margin: 0;
-}
-
-.example-card {
-  padding: 24px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
-
-.question {
-  margin: 0 0 16px;
-  padding: 8px 12px;
-  background: var(--color-surface-2);
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.example ol {
-  margin: 16px 0 0;
-  padding: 16px 0 0 20px;
-  border-top: 1px solid var(--color-border);
-}
-
-.example li span {
-  display: block;
-  font-size: 12px;
-}
-
-figcaption {
-  margin-top: 8px;
-  font-size: 12px;
-}
-
-.features {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 24px;
-  margin: 0;
-  padding: 24px 0 0;
-  border-top: 1px solid var(--color-border-strong);
-  list-style: none;
-}
-
-.features h2 {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 20px;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .panel {

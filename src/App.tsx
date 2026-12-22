@@ -1,5 +1,6 @@
-import { AppleLogo, ChatText, CheckCircle, DownloadSimple, Files, GithubLogo, LinuxLogo, MagnifyingGlass, Moon, Sun, UploadSimple, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
+import { AppleLogo, CheckCircle, DownloadSimple, IconContext, LinuxLogo, Moon, Sun, UploadSimple, UsersThree, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
+import { Features, Hero, Steps } from "./Landing";
 import releaseData from "./release.json";
 
 type File_ = { name: string; os: string; label: string; size: number; url: string; sha256: string };
@@ -14,12 +15,6 @@ const SYSTEMS = [
   { id: "windows", name: "Windows", Icon: WindowsLogo, missing: "The first Windows download arrives with the next release." },
   { id: "macos", name: "macOS", Icon: AppleLogo, missing: "The personal edition is not available for macOS yet." },
   { id: "linux", name: "Linux", Icon: LinuxLogo, missing: "The personal edition is not available for Linux yet." },
-];
-
-const FEATURES = [
-  { title: "Keep", Icon: Files, text: "Notes, files, Office documents, PDFs, emails, images and git repositories, in workspaces." },
-  { title: "Search", Icon: MagnifyingGlass, text: "By keyword with no model at all, and by meaning once you add one." },
-  { title: "Ask", Icon: ChatText, text: "With a local model, get answers that cite the file and lines they came from." },
 ];
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -39,59 +34,6 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Hero() {
-  const windows = release?.files.some((file) => file.os === "windows");
-  return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-intro">
-        <p className="muted">RepoMemo, a memory workspace for technical knowledge</p>
-        <h1 id="hero-title">Your technical knowledge, on your own computer</h1>
-        <p className="lead">
-          Stop hunting through repositories, documents and old notes. RepoMemo keeps them in one place, makes them searchable, and shows the source behind every answer.
-        </p>
-        <div className="actions">
-          <a className="button main large" href="#download">
-            <DownloadSimple size={16} aria-hidden /> {windows ? "Download for Windows" : "Downloads"}
-          </a>
-          <a className="button large" href={github}>
-            <GithubLogo size={16} aria-hidden /> View on GitHub
-          </a>
-        </div>
-        <p className="muted">No account and no server to set up. Open source, and an early version: not yet 1.0.</p>
-      </div>
-      <figure className="example">
-        <div className="example-card">
-          <p className="question">Why do we stop retrying a webhook after five attempts?</p>
-          <p>
-            So that a dead endpoint cannot fill the delivery queue. The limit was set after a backlog delayed every other delivery. <sup>1</sup> <sup>2</sup>
-          </p>
-          <ol>
-            <li>
-              <code>docs/runbooks/webhooks.md</code>
-              <span className="muted">lines 42–48</span>
-            </li>
-            <li>
-              <code>server/src/webhooks/deliver.rs</code>
-              <span className="muted">lines 118–131</span>
-            </li>
-          </ol>
-        </div>
-        <figcaption className="muted">An example: an answer lists the files and lines it used.</figcaption>
-      </figure>
-      <ul className="features">
-        {FEATURES.map(({ title, Icon, text }) => (
-          <li key={title}>
-            <h2>
-              <Icon size={18} aria-hidden /> {title}
-            </h2>
-            <p className="muted">{text}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function Downloads() {
   return (
     <section id="download" aria-labelledby="download-title">
@@ -106,37 +48,39 @@ function Downloads() {
           "There is no release to download yet. The first one will appear here with its checksums."
         )}
       </p>
-      {SYSTEMS.map(({ id, name, Icon, missing }) => {
-        const files = release?.files.filter((file) => file.os === id) ?? [];
-        return (
-          <div className="panel" key={id}>
-            <h3>
-              <Icon size={18} aria-hidden /> {name}
-            </h3>
-            {files.length === 0 && <p className="muted">{missing}</p>}
-            {files.map((file, index) => (
-              <div className="file" key={file.name}>
-                <div className="file-head">
-                  <div>
-                    <strong>{file.label}</strong>
-                    <span className="muted">
-                      {file.name} · {megabytes(file.size)}
-                    </span>
+      <div className={release ? undefined : "systems"}>
+        {SYSTEMS.map(({ id, name, Icon, missing }) => {
+          const files = release?.files.filter((file) => file.os === id) ?? [];
+          return (
+            <div className="panel" key={id}>
+              <h3>
+                <Icon size={18} aria-hidden /> {name}
+              </h3>
+              {files.length === 0 && <p className="muted">{missing}</p>}
+              {files.map((file, index) => (
+                <div className="file" key={file.name}>
+                  <div className="file-head">
+                    <div>
+                      <strong>{file.label}</strong>
+                      <span className="muted">
+                        {file.name} · {megabytes(file.size)}
+                      </span>
+                    </div>
+                    <a className={index === 0 ? "button main" : "button"} href={file.url}>
+                      <DownloadSimple size={16} aria-hidden /> Download
+                    </a>
                   </div>
-                  <a className={index === 0 ? "button main" : "button"} href={file.url}>
-                    <DownloadSimple size={16} aria-hidden /> Download
-                  </a>
+                  <div className="hash">
+                    <span className="muted">SHA-256</span>
+                    <code>{file.sha256}</code>
+                    <CopyButton value={file.sha256} label={`the SHA-256 of ${file.name}`} />
+                  </div>
                 </div>
-                <div className="hash">
-                  <span className="muted">SHA-256</span>
-                  <code>{file.sha256}</code>
-                  <CopyButton value={file.sha256} label={`the SHA-256 of ${file.name}`} />
-                </div>
-              </div>
-            ))}
-          </div>
-        );
-      })}
+              ))}
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -240,11 +184,12 @@ export function App() {
   };
 
   return (
-    <>
+    <IconContext.Provider value={{ weight: "fill" }}>
       <header>
         <img className="logo light-only" src="./RM-logofull.svg" alt="RepoMemo" />
         <img className="logo dark-only" src="./RM-logofull-dark.svg" alt="RepoMemo" />
         <nav>
+          <a href="#features">Features</a>
           <a href="#download">Download</a>
           <a href={doc("docs/PERSONAL.md")}>Guide</a>
           <a href={github}>GitHub</a>
@@ -254,15 +199,22 @@ export function App() {
         </nav>
       </header>
       <main>
-        <Hero />
+        <Hero windows={release?.files.some((file) => file.os === "windows") ?? false} github={github} />
+        <Features />
+        <Steps />
         <Downloads />
-        {release && <FileCheck files={release.files} />}
-        <Commands />
-        <section aria-labelledby="team-title">
-          <h2 id="team-title">For a team</h2>
-          <p className="muted">
-            Run RepoMemo on your own server, with workspaces and roles. <a href={doc("docs/INSTALL.md")}>Install it for a team</a>.
-          </p>
+        <div className="pair">
+          {release && <FileCheck files={release.files} />}
+          <Commands />
+        </div>
+        <section className="team" aria-labelledby="team-title">
+          <div>
+            <h2 id="team-title">For a team</h2>
+            <p className="muted">Run RepoMemo on your own server, with workspaces and roles.</p>
+          </div>
+          <a className="button large" href={doc("docs/INSTALL.md")}>
+            <UsersThree size={18} aria-hidden /> Install it for a team
+          </a>
         </section>
       </main>
       <footer>
@@ -272,6 +224,6 @@ export function App() {
         <a href={doc("SUPPORT.md")}>Support</a>
         <a href={doc("TRADEMARK.md")}>Name and logo</a>
       </footer>
-    </>
+    </IconContext.Provider>
   );
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.1.2 (2026-12-22)
+
+The page shows what RepoMemo does in pictures
+
+### Added
+- An illustration of an answer beside the lines it cites, the kinds of files you can put in, four feature tiles (search, local models, memory cards, privacy) and three steps from install to first answer.
+
+### Changed
+- The page is wider (1200 pixels instead of 960), and its icons are filled.
+- Before a first release, the three systems sit side by side. With one, the file check and the commands do.
+
+### Checks
+- `npm run typecheck`, `npm test` and a build pass. Looked at in headless Edge: the light theme at 1440 and 500 pixels wide, and the dark theme with the README's sample release at 1440.
+- Not run: the Pages workflow, and the copy buttons and file check by hand.
+
 ## v0.1.1 (2026-12-22)
 
 The page opens with what RepoMemo is
