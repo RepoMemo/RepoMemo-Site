@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.3 (2026-12-22)
+
+The logo builds itself above a dotted hero
+
+### Added
+- The app's loader animation at the top of the page: the logo assembles, holds and starts again. With reduced motion it is the finished mark.
+- A light grey dot pattern behind the hero.
+
+### Checks
+- `npm run typecheck`, `npm test` and a build pass. Looked at in headless Edge: one frame of the animation, and the still mark in the light theme at 1440 pixels and the dark theme at 500.
+- Not run: the Pages workflow, and the animation played through in a browser.
+
 ## v0.1.2 (2026-12-22)
 
 The page shows what RepoMemo does in pictures

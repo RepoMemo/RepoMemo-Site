@@ -20,6 +20,7 @@ import {
   Notebook,
   ShieldCheck,
 } from "@phosphor-icons/react";
+import { BrandLoader } from "./BrandLoader";
 
 const SOURCES = [
   { name: "Git repositories", Icon: GitBranch },
@@ -132,6 +133,7 @@ function ProductWindow() {
 export function Hero({ windows, github }: { windows: boolean; github: string }) {
   return (
     <section className="bare hero" aria-labelledby="hero-title">
+      <BrandLoader />
       <p className="pill">
         <ShieldCheck size={16} aria-hidden /> Open source. Runs on your computer.
       </p>
