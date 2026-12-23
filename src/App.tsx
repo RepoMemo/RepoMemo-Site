@@ -1,4 +1,4 @@
-import { AppleLogo, CheckCircle, DownloadSimple, IconContext, LinuxLogo, Moon, Sun, UploadSimple, UsersThree, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
+import { CheckCircle, DownloadSimple, IconContext, Moon, Sun, UploadSimple, UsersThree, WarningCircle } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
 import { Features, Hero, Steps } from "./Landing";
 import { useParallax } from "./parallax";
@@ -12,10 +12,11 @@ const { repo, release } = releaseData as { repo: string; release: Release | null
 const github = `https://github.com/${repo}`;
 const doc = (path: string) => `${github}/blob/main/${path}`;
 
+// The logos in public/os are from Devicon (MIT, its license beside them); the marks belong to their owners.
 const SYSTEMS = [
-  { id: "windows", name: "Windows", Icon: WindowsLogo, soon: "Next release", missing: "The first Windows download arrives with the next release." },
-  { id: "macos", name: "macOS", Icon: AppleLogo, soon: "Not yet", missing: "The personal edition is not available for macOS yet." },
-  { id: "linux", name: "Linux", Icon: LinuxLogo, soon: "Not yet", missing: "The personal edition is not available for Linux yet." },
+  { id: "windows", name: "Windows", soon: "Next release", missing: "The first Windows download arrives with the next release." },
+  { id: "macos", name: "macOS", soon: "Not yet", missing: "The personal edition is not available for macOS yet." },
+  { id: "linux", name: "Linux", soon: "Not yet", missing: "The personal edition is not available for Linux yet." },
 ];
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -52,13 +53,13 @@ function Downloads() {
         )}
       </p>
       <div className="systems">
-        {SYSTEMS.map(({ id, name, Icon, soon, missing }) => {
+        {SYSTEMS.map(({ id, name, soon, missing }) => {
           const files = release?.files.filter((file) => file.os === id) ?? [];
           return (
             <div className={files.length ? "os has-files" : "os"} key={id}>
               <div className="os-head">
                 <span className="os-logo" data-drift="0.04">
-                  <Icon size={64} aria-hidden />
+                  <img src={`./os/${id}.svg`} alt="" />
                 </span>
                 <h3>{name}</h3>
                 <span className="tag">

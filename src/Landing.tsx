@@ -10,15 +10,14 @@ import {
   FileDoc,
   FilePdf,
   Files,
-  GearSix,
   GitBranch,
   GithubLogo,
-  House,
   Image,
   MagnifyingGlass,
   Notebook,
   ShieldCheck,
 } from "@phosphor-icons/react";
+import { AppWindow } from "./AppWindow";
 import { HeroLines } from "./HeroLines";
 import { RotatingWords } from "./RotatingWords";
 import { AddArt, AskArt, InstallArt } from "./StepArt";
@@ -53,84 +52,6 @@ const STEPS = [
   { title: "Search and ask", Art: AskArt, text: "Find it by keyword at once. Add a local model to ask questions and get cited answers." },
 ];
 
-function ProductWindow() {
-  return (
-    <div className="showcase">
-      <div
-        className="window"
-        data-drift="0.05"
-        role="img"
-        aria-label="Illustration of RepoMemo answering why webhook retries stop at five, beside the two files and line ranges the answer cites."
-      >
-        <div className="window-bar">
-          <span className="dots">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>RepoMemo · Payments service</span>
-        </div>
-        <div className="window-body">
-          <div className="rail">
-            <House size={18} />
-            <Files size={18} />
-            <span className="current">
-              <MagnifyingGlass size={18} />
-            </span>
-            <Brain size={18} />
-            <GearSix size={18} />
-          </div>
-          <div className="answer">
-            <div className="field">
-              <MagnifyingGlass size={16} />
-              Why do we stop retrying a webhook after five attempts?
-            </div>
-            <span className="tag">
-              <ChatText size={14} /> AI-generated answer
-            </span>
-            <p>
-              So that a dead endpoint cannot fill the delivery queue. <sup>1</sup>
-            </p>
-            <p>
-              The limit was set after a backlog delayed every other delivery. Raise it only after draining the queue. <sup>2</sup>
-            </p>
-            <span className="button small">
-              <Brain size={14} /> Save as memory card
-            </span>
-          </div>
-          <div className="cited">
-            <strong>Sources</strong>
-            <div className="source">
-              <span className="path">
-                <FileCode size={16} /> deliver.rs
-              </span>
-              <span className="muted">lines 118–131</span>
-              <pre>
-                <code>
-                  {"const RETRY_LIMIT: u32 = 5;\n\n"}
-                  <mark>{"if attempt >= RETRY_LIMIT {"}</mark>
-                  {"\n"}
-                  <mark>{"    queue.park(delivery);"}</mark>
-                  {"\n}"}
-                </code>
-              </pre>
-            </div>
-            <div className="source">
-              <span className="path">
-                <FileDoc size={16} /> webhooks.md
-              </span>
-              <span className="muted">lines 42–48</span>
-              <p>
-                <mark>Raise the retry limit only after draining the queue.</mark>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function Hero({ windows, github }: { windows: boolean; github: string }) {
   return (
     <section className="bare hero" aria-labelledby="hero-title">
@@ -152,7 +73,7 @@ export function Hero({ windows, github }: { windows: boolean; github: string }) 
         </a>
       </div>
       <p className="muted">No account and no server to set up. An early version: not yet 1.0.</p>
-      <ProductWindow />
+      <AppWindow />
       <ul className="sources" aria-label="What you can put in">
         {SOURCES.map(({ name, Icon }) => (
           <li key={name}>

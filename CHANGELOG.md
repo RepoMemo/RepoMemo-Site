@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.1.9 (2026-12-23)
+
+The hero shows the app as it looks, with real system logos
+
+### Changed
+- The picture in the hero is drawn after the app: its top bar, workspace rail, tabs and the Retrieval page, with made-up content.
+- Windows, macOS and Linux show their own logos, taken from Devicon (MIT, license in `public/os`).
+
+### Checks
+- `npm run typecheck` and `npm test` pass; `vite build` to a folder outside the repository works. In headless Edge: light and dark at 1440 pixels and light at 390, no script errors, no sideways scrolling.
+- The picture was compared with the app's source, not with a running copy of the app.
+- Not run: the Pages workflow, and the page by hand in Firefox or Safari.
+
 ## v0.1.8 (2026-12-23)
 
 The page glides between sections, and downloads stand out
