@@ -1,8 +1,8 @@
 # RepoMemo-Site
 
-The source of [repomemo.com](https://repomemo.com), the download page of [RepoMemo](https://github.com/winksen/RepoMemo): the personal edition's files, their SHA-256, and a way to check them.
+The source of [repomemo.com](https://repomemo.com), the download page and documentation of [RepoMemo](https://github.com/winksen/RepoMemo): the personal edition's files with their SHA-256 and a way to check them, and guides to running a team server.
 
-**Current version:** `0.1.12` ([changelog](CHANGELOG.md))
+**Current version:** `0.1.13` ([changelog](CHANGELOG.md))
 
 ## How it gets its data
 
@@ -11,6 +11,12 @@ The source of [repomemo.com](https://repomemo.com), the download page of [RepoMe
 A `.dmg`, `.AppImage` or `.deb` named `RepoMemo-Personal_*` shows up under macOS or Linux by itself.
 
 After publishing a release, run **Actions › Pages › Run workflow**, or wait for the daily run.
+
+## Documentation pages
+
+`src/docs/pages.ts` lists them: address, title and the file of the main repository each is written from. Their content is in `src/docs/content/`. Nothing is copied over automatically, so when a guide changes in the main repository, change the page here. A new page needs an entry in `pages.ts` and its sections in `src/docs/Docs.tsx`; `npm test` checks the links between pages.
+
+GitHub Pages serves files only, so the build writes `docs/…/index.html` for every page, and `404.html`.
 
 ## Work on it
 

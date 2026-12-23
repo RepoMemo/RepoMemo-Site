@@ -42,8 +42,8 @@ export function AppWindow() {
       >
         <div className="app-top">
           <span>
-            <img className="light-only" src="./RM-logofull.svg" alt="" />
-            <img className="dark-only" src="./RM-logofull-dark.svg" alt="" />
+            <img className="light-only" src="/RM-logofull.svg" alt="" />
+            <img className="dark-only" src="/RM-logofull-dark.svg" alt="" />
           </span>
           <span className="app-jump">
             <MagnifyingGlass size={15} />

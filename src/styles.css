@@ -69,6 +69,14 @@ header {
   height: 44px;
 }
 
+.home {
+  display: flex;
+}
+
+header nav a[aria-current] {
+  color: var(--color-accent);
+}
+
 .dark-only,
 [data-theme="dark"] .light-only {
   display: none;

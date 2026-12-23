@@ -1,16 +1,18 @@
 import { AppleLogo, CheckCircle, DownloadSimple, IconContext, LinuxLogo, Moon, Sun, UploadSimple, UsersThree, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
+import { CopyButton } from "./CopyButton";
+import { Docs } from "./docs/Docs";
+import { pageAt } from "./docs/pages";
 import { Features, Hero, Steps } from "./Landing";
+import { doc, github, repo } from "./links";
 import releaseData from "./release.json";
 import { useReveal } from "./reveal";
+import { usePath } from "./router";
 
 type File_ = { name: string; os: string; label: string; size: number; url: string; sha256: string };
 type Release = { version: string; date: string; url: string; sumsUrl: string; files: File_[] };
 
-const { repo, release } = releaseData as { repo: string; release: Release | null };
-
-const github = `https://github.com/${repo}`;
-const doc = (path: string) => `${github}/blob/main/${path}`;
+const { release } = releaseData as { release: Release | null };
 
 const SYSTEMS = [
   { id: "windows", name: "Windows", Icon: WindowsLogo, soon: "Next release", missing: "The first Windows download arrives with the next release." },
@@ -19,21 +21,6 @@ const SYSTEMS = [
 ];
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [state, setState] = useState("Copy");
-  const copy = () => {
-    navigator.clipboard
-      .writeText(value)
-      .then(() => setState("Copied"), () => setState("Copy failed"))
-      .finally(() => setTimeout(() => setState("Copy"), 2000));
-  };
-  return (
-    <button type="button" className="button small" onClick={copy} aria-label={`Copy ${label}`}>
-      <span aria-live="polite">{state}</span>
-    </button>
-  );
-}
 
 function Downloads() {
   return (
@@ -189,8 +176,49 @@ function Commands() {
   );
 }
 
+// As in index.html.
+const HOME_TITLE = "RepoMemo: download the personal edition";
+
+function Home() {
+  return (
+    <>
+      <Hero windows={release?.files.some((file) => file.os === "windows") ?? false} github={github} />
+      <Steps />
+      <Downloads />
+      <div className="pair">
+        {release && <FileCheck files={release.files} />}
+        <Commands />
+      </div>
+      <Features />
+      <section className="team" aria-labelledby="team-title">
+        <div>
+          <h2 id="team-title">For a team</h2>
+          <p className="muted">Run RepoMemo on your own server, with workspaces and roles.</p>
+        </div>
+        <a className="button large" href="/docs/install/">
+          <UsersThree size={18} aria-hidden /> Install it for a team
+        </a>
+      </section>
+    </>
+  );
+}
+
+function NotFound() {
+  return (
+    <section className="not-found">
+      <h1>Page not found</h1>
+      <p>
+        <a href="/">Go to the home page</a> or <a href="/docs/">read the documentation</a>.
+      </p>
+    </section>
+  );
+}
+
 export function App() {
-  useReveal();
+  const path = usePath();
+  const page = pageAt(path);
+  const home = path === "/" || path === "/index.html";
+  useReveal(path);
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const toggle = () => {
     const theme = dark ? "light" : "dark";
@@ -199,41 +227,32 @@ export function App() {
     setDark(!dark);
   };
 
+  // The browser's tab names the page; the same names are in the pages' own files (vite.config.ts).
+  useEffect(() => {
+    document.title = home ? HOME_TITLE : page ? `${page.title} · RepoMemo docs` : "Page not found · RepoMemo";
+  }, [home, page]);
+
   return (
     <IconContext.Provider value={{ weight: "fill" }}>
       <header>
-        <img className="logo light-only" src="./RM-logofull.svg" alt="RepoMemo" />
-        <img className="logo dark-only" src="./RM-logofull-dark.svg" alt="RepoMemo" />
+        <a className="home" href="/">
+          <img className="logo light-only" src="/RM-logofull.svg" alt="RepoMemo" />
+          <img className="logo dark-only" src="/RM-logofull-dark.svg" alt="RepoMemo" />
+        </a>
         <nav>
-          <a href="#how">How it works</a>
-          <a href="#download">Download</a>
-          <a href="#features">Features</a>
-          <a href={doc("docs/PERSONAL.md")}>Guide</a>
+          <a href="/#how">How it works</a>
+          <a href="/#download">Download</a>
+          <a href="/#features">Features</a>
+          <a href="/docs/" aria-current={page ? "true" : undefined}>
+            Docs
+          </a>
           <a href={github}>GitHub</a>
           <button type="button" className="button small" onClick={toggle} aria-label={dark ? "Use the light theme" : "Use the dark theme"}>
             {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
           </button>
         </nav>
       </header>
-      <main>
-        <Hero windows={release?.files.some((file) => file.os === "windows") ?? false} github={github} />
-        <Steps />
-        <Downloads />
-        <div className="pair">
-          {release && <FileCheck files={release.files} />}
-          <Commands />
-        </div>
-        <Features />
-        <section className="team" aria-labelledby="team-title">
-          <div>
-            <h2 id="team-title">For a team</h2>
-            <p className="muted">Run RepoMemo on your own server, with workspaces and roles.</p>
-          </div>
-          <a className="button large" href={doc("docs/INSTALL.md")}>
-            <UsersThree size={18} aria-hidden /> Install it for a team
-          </a>
-        </section>
-      </main>
+      <main tabIndex={-1}>{home ? <Home /> : page ? <Docs page={page} /> : <NotFound />}</main>
       <footer>
         <a href={doc("LICENSE")}>MIT license</a>
         <a href={doc("PRIVACY.md")}>Privacy</a>

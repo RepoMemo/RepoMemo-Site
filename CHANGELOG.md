@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.1.13 (2026-12-23)
+
+Documentation pages for running RepoMemo for a team
+
+### Added
+- Documentation at `/docs/`, written from the main repository's guides at 0.13.7: overview, requirements, team install, HTTPS and load balancing, scaling and sizing, how to run it, people and access, troubleshooting.
+- Diagrams of the path a request takes, numbered steps, tables, measured search times and commands to copy. A sidebar lists the pages and, on wide screens, each page's sections.
+- Addresses without reloading the page. The build writes every documentation page as its own file, and `404.html` for any other address.
+
+### Changed
+- The top bar has "Docs" in place of "Guide", and "For a team" leads to the install page instead of GitHub.
+- The site now expects to be served at the root of its domain.
+
+### Checks
+- `npm run typecheck`, `npm test` (two new tests for the pages and their links) and `vite build` pass. In headless Edge on the built files: every page at 1440 and 390 pixels without sideways scrolling or errors, the links between them, back, places on a page, and an unknown address.
+- Not run: the Pages workflow, the pages by hand in Firefox or Safari, and none of the server commands the pages show.
+
 ## v0.1.12 (2026-12-23)
 
 System cards match the other cards

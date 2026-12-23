@@ -2,11 +2,12 @@
 // seen; landing.css does the fading, and does nothing with reduced motion or in print.
 import { useLayoutEffect } from "react";
 
-const CONTENT = "main :is(.showcase, .sources, .section-title, .section-lead, .steps > li, .os, .pair, .tile, .team)";
+const CONTENT = "main :is(.showcase, .sources, .section-title, .section-lead, .steps > li, .os, .pair, .tile, .team, .docs-page > section)";
 // Cards beside each other follow one another.
 const CARDS = ".steps > li, .os, .tile";
 
-export function useReveal() {
+/** `path`: another page has other content to watch. */
+export function useReveal(path: string) {
   useLayoutEffect(() => {
     const seen = new IntersectionObserver(
       (entries) => {
@@ -28,5 +29,5 @@ export function useReveal() {
       seen.observe(element);
     }
     return () => seen.disconnect();
-  }, []);
+  }, [path]);
 }

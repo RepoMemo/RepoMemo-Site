@@ -967,13 +967,13 @@ mark {
     height: 32px;
   }
 
-  nav {
+  header nav {
     gap: 9px;
     font-size: 13px;
   }
 
   /* The theme button goes up beside the logo, so the links keep to one row. */
-  nav .button {
+  header nav .button {
     position: absolute;
     top: 10px;
     right: 16px;
