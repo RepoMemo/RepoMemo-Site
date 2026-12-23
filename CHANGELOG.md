@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.11 (2026-12-23)
+
+The hero lines stay put, and logo hover is plain
+
+### Changed
+- The lines behind the hero no longer lag behind the page: they scroll with the hero like everything else in it.
+- Over a system's download card only its logo changes, getting brighter. The glow, the enlargement and the border changes are gone.
+
+### Checks
+- `npm run typecheck` and `npm test` pass. In headless Edge: the lines have no movement of their own after scrolling, and the hover in both themes.
+- Not run: `vite build`, the Pages workflow, and the page by hand in Firefox or Safari.
+
 ## v0.1.10 (2026-12-23)
 
 Content eases in, and system logos light up on hover

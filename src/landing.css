@@ -30,7 +30,6 @@ section.hero {
   stroke: var(--color-border-strong);
   stroke-width: 1px;
   opacity: 0.55;
-  overflow: hidden;
   mask-image: linear-gradient(#000 55%, transparent);
 }
 
@@ -38,26 +37,6 @@ section.hero {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-/* The lines lag a little behind the page. The browser ties this to the scroll itself, so it never trails or
-   jumps; one without scroll timelines leaves them still. The fade above stays where it is. */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-lines svg {
-      animation-name: lines-lag;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root);
-      animation-range: 0 900px;
-    }
-  }
-}
-
-@keyframes lines-lag {
-  to {
-    translate: 0 240px;
-  }
 }
 
 /* Content eases in as it is first scrolled to (reveal.ts). */
@@ -70,8 +49,7 @@ section.hero {
   [data-reveal="shown"] {
     transition:
       opacity 0.7s ease-in-out var(--delay, 0ms),
-      translate 0.7s cubic-bezier(0.2, 0.6, 0.2, 1) var(--delay, 0ms),
-      border-color 0.2s;
+      translate 0.7s cubic-bezier(0.2, 0.6, 0.2, 1) var(--delay, 0ms);
   }
 }
 
@@ -888,10 +866,6 @@ mark {
   text-align: center;
 }
 
-.os:hover {
-  border-color: var(--color-border-strong);
-}
-
 .os p {
   margin: 0;
 }
@@ -912,26 +886,16 @@ mark {
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: 28px;
-  transition: color 0.25s, border-color 0.25s, box-shadow 0.25s;
+  transition: color 0.25s;
 }
 
-.os-logo svg {
-  transition: scale 0.25s;
-}
-
-/* Over a system's card its logo lights up: the accent on the light theme, white on the dark one. */
+/* Over a system's card its logo gets brighter: the accent on the light theme, white on the dark one. */
 .os:hover .os-logo {
   color: var(--color-accent);
-  border-color: var(--color-accent);
-  box-shadow: 0 0 36px -6px color-mix(in srgb, var(--color-accent) 65%, transparent);
 }
 
 [data-theme="dark"] .os:hover .os-logo {
   color: #ffffff;
-}
-
-.os:hover .os-logo svg {
-  scale: 1.08;
 }
 
 .os h3 {
