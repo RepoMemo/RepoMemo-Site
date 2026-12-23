@@ -16,6 +16,7 @@ section.bare {
 
 section.hero {
   padding-top: 72px;
+  clip-path: inset(-100px -100vw 0 -100vw);
 }
 
 /* Abstract lines across the whole window, from behind the top bar, fading out further down. */
@@ -48,9 +49,15 @@ header {
   backdrop-filter: blur(12px);
 }
 
-/* A link to a section stops below the bar. */
+/* A link to a section stops below the bar, and the page glides there. */
 html {
   scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 .hero p {
@@ -576,6 +583,86 @@ mark {
   }
 }
 
+/* Downloads: a card for each system, its logo large. One with files takes the whole row. */
+.systems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.os {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 32px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.os:hover {
+  border-color: var(--color-border-strong);
+}
+
+.os p {
+  margin: 0;
+}
+
+.os-head {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.os-logo {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 8px;
+  color: var(--color-canvas);
+  background: var(--color-text);
+  border-radius: 28px;
+}
+
+.os h3 {
+  font-size: 22px;
+}
+
+.os.has-files {
+  flex-basis: 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+  border-color: var(--color-accent);
+}
+
+.has-files .os-head {
+  flex: 0 0 160px;
+  margin: 0 auto;
+}
+
+.has-files .os-logo {
+  color: #ffffff;
+  background: var(--color-accent);
+}
+
+.os-files {
+  flex: 1 1 420px;
+  min-width: 0;
+  text-align: left;
+}
+
+.os-files .file:first-child {
+  padding-top: 0;
+}
+
 @media (max-width: 960px) {
   .window-body {
     grid-template-columns: 56px minmax(0, 1fr);
@@ -609,6 +696,22 @@ mark {
 
   .logo {
     height: 32px;
+  }
+
+  nav {
+    gap: 9px;
+    font-size: 13px;
+  }
+
+  /* The theme button goes up beside the logo, so the links keep to one row. */
+  nav .button {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+  }
+
+  html {
+    scroll-padding-top: 88px;
   }
 
   .rotator {

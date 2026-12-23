@@ -1,6 +1,7 @@
 import { AppleLogo, CheckCircle, DownloadSimple, IconContext, LinuxLogo, Moon, Sun, UploadSimple, UsersThree, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
 import { Features, Hero, Steps } from "./Landing";
+import { useParallax } from "./parallax";
 import releaseData from "./release.json";
 
 type File_ = { name: string; os: string; label: string; size: number; url: string; sha256: string };
@@ -12,9 +13,9 @@ const github = `https://github.com/${repo}`;
 const doc = (path: string) => `${github}/blob/main/${path}`;
 
 const SYSTEMS = [
-  { id: "windows", name: "Windows", Icon: WindowsLogo, missing: "The first Windows download arrives with the next release." },
-  { id: "macos", name: "macOS", Icon: AppleLogo, missing: "The personal edition is not available for macOS yet." },
-  { id: "linux", name: "Linux", Icon: LinuxLogo, missing: "The personal edition is not available for Linux yet." },
+  { id: "windows", name: "Windows", Icon: WindowsLogo, soon: "Next release", missing: "The first Windows download arrives with the next release." },
+  { id: "macos", name: "macOS", Icon: AppleLogo, soon: "Not yet", missing: "The personal edition is not available for macOS yet." },
+  { id: "linux", name: "Linux", Icon: LinuxLogo, soon: "Not yet", missing: "The personal edition is not available for Linux yet." },
 ];
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -36,9 +37,11 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 
 function Downloads() {
   return (
-    <section id="download" aria-labelledby="download-title">
-      <h2 id="download-title">Download</h2>
-      <p className="muted">
+    <section className="bare" id="download" aria-labelledby="download-title">
+      <h2 id="download-title" className="section-title">
+        Download
+      </h2>
+      <p className="section-lead muted">
         {release ? (
           <>
             Version <a href={release.url}>{release.version}</a>, published {new Date(release.date).toLocaleDateString("en", { dateStyle: "long" })}. The newest release
@@ -48,35 +51,47 @@ function Downloads() {
           "There is no release to download yet. The first one will appear here with its checksums."
         )}
       </p>
-      <div className={release ? undefined : "systems"}>
-        {SYSTEMS.map(({ id, name, Icon, missing }) => {
+      <div className="systems">
+        {SYSTEMS.map(({ id, name, Icon, soon, missing }) => {
           const files = release?.files.filter((file) => file.os === id) ?? [];
           return (
-            <div className="panel" key={id}>
-              <h3>
-                <Icon size={18} aria-hidden /> {name}
-              </h3>
-              {files.length === 0 && <p className="muted">{missing}</p>}
-              {files.map((file, index) => (
-                <div className="file" key={file.name}>
-                  <div className="file-head">
-                    <div>
-                      <strong>{file.label}</strong>
-                      <span className="muted">
-                        {file.name} · {megabytes(file.size)}
-                      </span>
+            <div className={files.length ? "os has-files" : "os"} key={id}>
+              <div className="os-head">
+                <span className="os-logo" data-drift="0.04">
+                  <Icon size={64} aria-hidden />
+                </span>
+                <h3>{name}</h3>
+                <span className="tag">
+                  {files.length > 0 && <CheckCircle size={14} className="success" aria-hidden />}
+                  {files.length ? "Available" : soon}
+                </span>
+              </div>
+              {files.length === 0 ? (
+                <p className="muted">{missing}</p>
+              ) : (
+                <div className="os-files">
+                  {files.map((file, index) => (
+                    <div className="file" key={file.name}>
+                      <div className="file-head">
+                        <div>
+                          <strong>{file.label}</strong>
+                          <span className="muted">
+                            {file.name} · {megabytes(file.size)}
+                          </span>
+                        </div>
+                        <a className={index === 0 ? "button main large" : "button large"} href={file.url}>
+                          <DownloadSimple size={16} aria-hidden /> Download
+                        </a>
+                      </div>
+                      <div className="hash">
+                        <span className="muted">SHA-256</span>
+                        <code>{file.sha256}</code>
+                        <CopyButton value={file.sha256} label={`the SHA-256 of ${file.name}`} />
+                      </div>
                     </div>
-                    <a className={index === 0 ? "button main" : "button"} href={file.url}>
-                      <DownloadSimple size={16} aria-hidden /> Download
-                    </a>
-                  </div>
-                  <div className="hash">
-                    <span className="muted">SHA-256</span>
-                    <code>{file.sha256}</code>
-                    <CopyButton value={file.sha256} label={`the SHA-256 of ${file.name}`} />
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           );
         })}
@@ -175,6 +190,7 @@ function Commands() {
 }
 
 export function App() {
+  useParallax();
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const toggle = () => {
     const theme = dark ? "light" : "dark";
@@ -189,8 +205,9 @@ export function App() {
         <img className="logo light-only" src="./RM-logofull.svg" alt="RepoMemo" />
         <img className="logo dark-only" src="./RM-logofull-dark.svg" alt="RepoMemo" />
         <nav>
-          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
           <a href="#download">Download</a>
+          <a href="#features">Features</a>
           <a href={doc("docs/PERSONAL.md")}>Guide</a>
           <a href={github}>GitHub</a>
           <button type="button" className="button small" onClick={toggle} aria-label={dark ? "Use the light theme" : "Use the dark theme"}>
@@ -200,13 +217,13 @@ export function App() {
       </header>
       <main>
         <Hero windows={release?.files.some((file) => file.os === "windows") ?? false} github={github} />
-        <Features />
         <Steps />
         <Downloads />
         <div className="pair">
           {release && <FileCheck files={release.files} />}
           <Commands />
         </div>
+        <Features />
         <section className="team" aria-labelledby="team-title">
           <div>
             <h2 id="team-title">For a team</h2>

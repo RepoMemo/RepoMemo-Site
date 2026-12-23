@@ -58,6 +58,7 @@ function ProductWindow() {
     <div className="showcase">
       <div
         className="window"
+        data-drift="0.05"
         role="img"
         aria-label="Illustration of RepoMemo answering why webhook retries stop at five, beside the two files and line ranges the answer cites."
       >
@@ -253,7 +254,7 @@ export function Features() {
 
 export function Steps() {
   return (
-    <section className="bare" aria-labelledby="steps-title">
+    <section className="bare" id="how" aria-labelledby="steps-title">
       <h2 id="steps-title" className="section-title">
         From install to first answer
       </h2>

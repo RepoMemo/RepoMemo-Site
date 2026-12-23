@@ -7,7 +7,7 @@ const RIBBONS = [
 
 export function HeroLines() {
   return (
-    <svg className="hero-lines" viewBox="0 0 1440 800" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <svg className="hero-lines" data-parallax="0.3" viewBox="0 0 1440 800" preserveAspectRatio="none" fill="none" aria-hidden="true">
       {RIBBONS.flat().map((path) => (
         <path key={path} d={path} vectorEffect="non-scaling-stroke" />
       ))}

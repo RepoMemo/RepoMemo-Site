@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.8 (2026-12-23)
+
+The page glides between sections, and downloads stand out
+
+### Added
+- Links in the top bar scroll smoothly to their section, with a new "How it works" link.
+- Parallax: the lines behind the hero, the app window, the step drawings and the system logos move at their own pace while scrolling. With reduced motion nothing moves and links jump.
+
+### Changed
+- The order is now the hero, the three steps, the downloads, then "Everything stays traceable".
+- Each system has its own download card with a large logo. A system with files takes the whole row.
+
+### Checks
+- `npm run typecheck` and `npm test` pass. In headless Edge: the order, each link's scroll, the movement and reduced motion, at 1440 and 390 pixels wide, and the README's sample release built aside.
+- Not run: the Pages workflow, and the page by hand in Firefox or Safari.
+
 ## v0.1.7 (2026-12-23)
 
 Steps are drawn, and the top bar stays
