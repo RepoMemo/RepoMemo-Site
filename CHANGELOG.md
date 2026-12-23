@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.1.7 (2026-12-23)
+
+Steps are drawn, and the top bar stays
+
+### Added
+- A larger drawing for each of the three steps.
+
+### Changed
+- The top bar stays on screen while the page scrolls.
+- The pattern behind the hero is two ribbons of curved lines instead of a square grid.
+
+### Fixed
+- A phrase leaving the headline no longer passes over "Your".
+
+### Checks
+- `npm run typecheck` and `npm test` pass. In headless Edge against the dev server: both themes at 1440 pixels and the light theme at 390, the top bar after scrolling, and no sideways scrolling or script errors.
+- Not run: a build, the Pages workflow.
+
 ## v0.1.6 (2026-12-22)
 
 The rolling headline keeps its words whole

@@ -10,7 +10,6 @@ import {
   FileDoc,
   FilePdf,
   Files,
-  FolderOpen,
   GearSix,
   GitBranch,
   GithubLogo,
@@ -20,7 +19,9 @@ import {
   Notebook,
   ShieldCheck,
 } from "@phosphor-icons/react";
+import { HeroLines } from "./HeroLines";
 import { RotatingWords } from "./RotatingWords";
+import { AddArt, AskArt, InstallArt } from "./StepArt";
 
 const SOURCES = [
   { name: "Git repositories", Icon: GitBranch },
@@ -47,9 +48,9 @@ const MODELS = [
 const PROMISES = ["No telemetry", "No account", "Works without AI", "Sealed daily backups"];
 
 const STEPS = [
-  { title: "Install it", Icon: DownloadSimple, text: "Open RepoMemo and choose On this computer. It makes your database and signs you in." },
-  { title: "Add what you have", Icon: FolderOpen, text: "Drop in files and folders, write notes, or connect a git repository." },
-  { title: "Search and ask", Icon: ChatText, text: "Find it by keyword at once. Add a local model to ask questions and get cited answers." },
+  { title: "Install it", Art: InstallArt, text: "Open RepoMemo and choose On this computer. It makes your database and signs you in." },
+  { title: "Add what you have", Art: AddArt, text: "Drop in files and folders, write notes, or connect a git repository." },
+  { title: "Search and ask", Art: AskArt, text: "Find it by keyword at once. Add a local model to ask questions and get cited answers." },
 ];
 
 function ProductWindow() {
@@ -132,6 +133,7 @@ function ProductWindow() {
 export function Hero({ windows, github }: { windows: boolean; github: string }) {
   return (
     <section className="bare hero" aria-labelledby="hero-title">
+      <HeroLines />
       <h1 id="hero-title">
         Your <RotatingWords />
         <br />
@@ -256,12 +258,15 @@ export function Steps() {
         From install to first answer
       </h2>
       <ol className="steps">
-        {STEPS.map(({ title, Icon, text }) => (
+        {STEPS.map(({ title, Art, text }, index) => (
           <li key={title}>
-            <span className="step-icon">
-              <Icon size={24} aria-hidden />
-            </span>
-            <h3>{title}</h3>
+            <Art />
+            <h3>
+              <span className="step-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              {title}
+            </h3>
             <p className="muted">{text}</p>
           </li>
         ))}

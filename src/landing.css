@@ -18,20 +18,18 @@ section.hero {
   padding-top: 72px;
 }
 
-/* A dim grid of lines across the whole window, from behind the header, fading out further down. */
-.hero::before {
-  content: "";
+/* Abstract lines across the whole window, from behind the top bar, fading out further down. */
+.hero-lines {
   position: absolute;
   z-index: -1;
   top: -88px;
-  bottom: 0;
   left: 50%;
   width: 100vw;
+  height: calc(100% + 88px);
   transform: translateX(-50%);
-  background:
-    linear-gradient(to right, var(--color-border-strong) 1px, transparent 1px) 50% 0 / 48px 48px,
-    linear-gradient(to bottom, var(--color-border-strong) 1px, transparent 1px) 50% 0 / 48px 48px;
-  opacity: 0.45;
+  stroke: var(--color-border-strong);
+  stroke-width: 1px;
+  opacity: 0.55;
   mask-image: linear-gradient(#000 55%, transparent);
 }
 
@@ -40,8 +38,19 @@ body {
 }
 
 header {
-  position: relative;
-  z-index: 1;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  max-width: none;
+  padding: 10px max(16px, calc(50% - 584px));
+  background: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* A link to a section stops below the bar. */
+html {
+  scroll-padding-top: 80px;
 }
 
 .hero p {
@@ -67,12 +76,13 @@ h1 {
   visibility: hidden;
 }
 
+/* Every phrase starts where the slot does, so one that is leaving never passes over "Your". */
 .word {
   position: absolute;
   top: 0;
-  left: 50%;
+  left: 0;
   opacity: 0;
-  transform: translate(-50%, 100%);
+  transform: translateY(100%);
 }
 
 .word.current,
@@ -82,13 +92,12 @@ h1 {
 
 .word.current {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
 
-/* The one leaving goes quickly, before a longer phrase could be seen over "Your". */
 .word.previous {
-  transform: translate(-50%, -100%);
-  transition-duration: 0.5s, 0.15s;
+  transform: translateY(-100%);
+  transition-duration: 0.5s, 0.2s;
 }
 
 .sr-only {
@@ -421,40 +430,150 @@ mark {
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 16px;
   margin: 32px 0 0;
   padding: 0;
   list-style: none;
-  counter-reset: step;
 }
 
 .steps li {
-  position: relative;
-  padding: 24px;
+  padding: 16px 16px 24px;
   background: var(--color-surface);
   border-radius: 12px;
-  counter-increment: step;
 }
 
-.steps li::after {
-  content: counter(step);
-  position: absolute;
-  top: 12px;
-  right: 24px;
-  color: var(--color-border-strong);
-  font: 48px var(--font-display);
+.steps h3 {
+  margin: 20px 8px 0;
+  font-size: 18px;
 }
 
-.step-icon {
+.steps p {
+  margin: 8px 8px 0;
+}
+
+.step-number {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
+  width: 28px;
+  height: 28px;
   color: #ffffff;
   background: var(--color-accent);
-  border-radius: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--color-surface-2);
+  border-radius: 8px;
+}
+
+.art .slab .top {
+  fill: color-mix(in srgb, var(--color-text) 18%, var(--color-surface));
+}
+
+.art .slab .left {
+  fill: color-mix(in srgb, var(--color-text) 36%, var(--color-surface));
+}
+
+.art .slab .right {
+  fill: color-mix(in srgb, var(--color-text) 54%, var(--color-surface));
+}
+
+.art .slab.accent .top {
+  fill: color-mix(in srgb, var(--color-accent) 70%, var(--color-surface));
+}
+
+.art .slab.accent .left {
+  fill: var(--color-accent);
+}
+
+.art .slab.accent .right {
+  fill: var(--color-accent-hover);
+}
+
+.art .card {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.art .rule,
+.art .mark,
+.art .glyph,
+.art .trail,
+.art .link,
+.art .digit {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art .rule {
+  stroke: color-mix(in srgb, var(--color-text) 20%, var(--color-surface));
+  stroke-width: 5;
+}
+
+.art .mark {
+  stroke: var(--color-accent);
+  stroke-width: 5;
+}
+
+.art .glyph {
+  stroke: var(--color-text);
+  stroke-width: 3.5;
+}
+
+.art .dot {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 3;
+}
+
+.art .trail {
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+}
+
+.art .link {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.art .digit {
+  stroke: #ffffff;
+  stroke-width: 1.8;
+}
+
+.art .accent-fill {
+  fill: var(--color-accent);
+}
+
+.art .highlight {
+  fill: var(--color-mark);
+}
+
+.float {
+  animation: float 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  to {
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
 }
 
 @media (max-width: 960px) {
@@ -478,8 +597,26 @@ mark {
 }
 
 @media (max-width: 560px) {
+  .hero-lines {
+    opacity: 0.35;
+  }
+
+  /* The bar stays on screen, so it is kept low. */
+  header {
+    gap: 4px 16px;
+    padding-block: 8px;
+  }
+
+  .logo {
+    height: 32px;
+  }
+
   .rotator {
     display: block;
+  }
+
+  .word {
+    right: 0;
   }
 
   h1 br {
