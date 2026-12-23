@@ -14,8 +14,8 @@ const doc = (path: string) => `${github}/blob/main/${path}`;
 
 const SYSTEMS = [
   { id: "windows", name: "Windows", Icon: WindowsLogo, soon: "Next release", missing: "The first Windows download arrives with the next release." },
-  { id: "macos", name: "macOS", Icon: AppleLogo, soon: "Not yet", missing: "The personal edition is not available for macOS yet." },
-  { id: "linux", name: "Linux", Icon: LinuxLogo, soon: "Not yet", missing: "The personal edition is not available for Linux yet." },
+  { id: "macos", name: "macOS", Icon: AppleLogo, soon: "Coming soon", missing: "The personal edition is not available for macOS yet." },
+  { id: "linux", name: "Linux", Icon: LinuxLogo, soon: "Coming soon", missing: "The personal edition is not available for Linux yet." },
 ];
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;

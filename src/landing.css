@@ -844,7 +844,7 @@ mark {
   }
 }
 
-/* Downloads: a card for each system, its logo large. One with files takes the whole row. */
+/* Downloads: a card for each system like the steps' cards, its logo large on the inner panel. One with files takes the whole row. */
 .systems {
   display: flex;
   flex-wrap: wrap;
@@ -859,10 +859,9 @@ mark {
   align-items: center;
   gap: 16px;
   min-width: 0;
-  padding: 32px 24px;
+  padding: 16px 16px 24px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 12px;
   text-align: center;
 }
 
@@ -872,6 +871,7 @@ mark {
 
 .os-head {
   display: grid;
+  align-self: stretch;
   justify-items: center;
   gap: 8px;
 }
@@ -879,13 +879,12 @@ mark {
 .os-logo {
   display: grid;
   place-items: center;
-  width: 120px;
-  height: 120px;
+  justify-self: stretch;
+  height: 180px;
   margin-bottom: 8px;
   color: var(--color-text-muted);
   background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: 28px;
+  border-radius: 8px;
   transition: color 0.25s;
 }
 
@@ -908,16 +907,13 @@ mark {
   flex-wrap: wrap;
   align-items: center;
   gap: 32px;
-  border-color: var(--color-accent);
+  padding-bottom: 16px;
 }
 
 .has-files .os-head {
-  flex: 0 0 160px;
+  flex: 0 0 220px;
+  align-self: center;
   margin: 0 auto;
-}
-
-.has-files .os-logo {
-  border: 2px solid var(--color-accent);
 }
 
 .os-files {

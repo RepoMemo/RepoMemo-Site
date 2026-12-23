@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.12 (2026-12-23)
+
+System cards match the other cards
+
+### Changed
+- The download cards for each system have no borders and are built like the step cards, with the logo on an inner panel.
+- macOS and Linux say "Coming soon" instead of "Not yet".
+
+### Checks
+- `npm run typecheck` and `npm test` pass. In headless Edge: light and dark at 1440 pixels, light at 390, and the README's sample release built aside.
+- Not run: the Pages workflow, and the page by hand in Firefox or Safari.
+
 ## v0.1.11 (2026-12-23)
 
 The hero lines stay put, and logo hover is plain
