@@ -16,7 +16,6 @@ section.bare {
 
 section.hero {
   padding-top: 72px;
-  clip-path: inset(-100px -100vw 0 -100vw);
 }
 
 /* Abstract lines across the whole window, from behind the top bar, fading out further down. */
@@ -31,7 +30,49 @@ section.hero {
   stroke: var(--color-border-strong);
   stroke-width: 1px;
   opacity: 0.55;
+  overflow: hidden;
   mask-image: linear-gradient(#000 55%, transparent);
+}
+
+.hero-lines svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The lines lag a little behind the page. The browser ties this to the scroll itself, so it never trails or
+   jumps; one without scroll timelines leaves them still. The fade above stays where it is. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-lines svg {
+      animation-name: lines-lag;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 900px;
+    }
+  }
+}
+
+@keyframes lines-lag {
+  to {
+    translate: 0 240px;
+  }
+}
+
+/* Content eases in as it is first scrolled to (reveal.ts). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="waiting"] {
+    opacity: 0;
+    translate: 0 28px;
+  }
+
+  [data-reveal="shown"] {
+    transition:
+      opacity 0.7s ease-in-out var(--delay, 0ms),
+      translate 0.7s cubic-bezier(0.2, 0.6, 0.2, 1) var(--delay, 0ms),
+      border-color 0.2s;
+  }
 }
 
 body {
@@ -867,26 +908,30 @@ mark {
   width: 120px;
   height: 120px;
   margin-bottom: 8px;
-  background: #ffffff;
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: 28px;
-  box-shadow: 0 12px 28px -18px rgb(0 0 0 / 0.45);
+  transition: color 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 
-.os-logo img {
-  width: 72px;
-  height: 72px;
+.os-logo svg {
+  transition: scale 0.25s;
 }
 
-/* Evened by eye: the squares read larger than the other two, the penguin smaller. */
-.os-logo img[src$="windows.svg"] {
-  width: 62px;
-  height: 62px;
+/* Over a system's card its logo lights up: the accent on the light theme, white on the dark one. */
+.os:hover .os-logo {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 36px -6px color-mix(in srgb, var(--color-accent) 65%, transparent);
 }
 
-.os-logo img[src$="linux.svg"] {
-  width: 88px;
-  height: 88px;
+[data-theme="dark"] .os:hover .os-logo {
+  color: #ffffff;
+}
+
+.os:hover .os-logo svg {
+  scale: 1.08;
 }
 
 .os h3 {

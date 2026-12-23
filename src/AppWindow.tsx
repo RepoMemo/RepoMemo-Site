@@ -37,7 +37,6 @@ export function AppWindow() {
     <div className="showcase">
       <div
         className="app"
-        data-drift="0.05"
         role="img"
         aria-label="Illustration of the RepoMemo app: a workspace's Retrieval page, with two files found for the words retry limit and a box to ask a question about them."
       >

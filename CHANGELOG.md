@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.10 (2026-12-23)
+
+Content eases in, and system logos light up on hover
+
+### Added
+- Headings, cards and the app picture fade and rise in the first time they are scrolled to. Not with reduced motion or in print.
+- Over a system's download card its logo lights up.
+
+### Changed
+- Only the lines behind the hero still lag behind the page. The browser now ties them to the scroll, and their fade stays in place; a browser without scroll timelines leaves them still.
+- Windows, macOS and Linux use the icons of the page's icon set again.
+
+### Removed
+- The parallax on the app picture, the step drawings and the logos, and the Devicon files.
+
+### Checks
+- `npm run typecheck` and `npm test` pass; `vite build` to a folder outside the repository works and behaves the same. In headless Edge: the fades, the lines, the logo hover in both themes, and reduced motion at 390 pixels wide.
+- Not run: the Pages workflow, and the page by hand in Firefox or Safari.
+
 ## v0.1.9 (2026-12-23)
 
 The hero shows the app as it looks, with real system logos

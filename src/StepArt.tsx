@@ -14,14 +14,12 @@ function Slab({ x, y, w, t, accent }: { x: number; y: number; w: number; t: numb
 
 export function InstallArt() {
   return (
-    <svg className="art" viewBox="0 -14 320 248" aria-hidden="true">
-      <g data-drift="0.06">
+    <svg className="art" viewBox="0 0 320 220" aria-hidden="true">
       <Slab x={160} y={146} w={116} t={12} />
       <Slab x={160} y={130} w={66} t={12} />
       <path className="trail" d="M122 30v62M198 30v62M104 56v34M216 56v34" />
       <g className="float">
         <path className="accent-fill" d="M146 18h28v54h22l-36 40-36-40h22Z" />
-      </g>
       </g>
     </svg>
   );
@@ -29,8 +27,7 @@ export function InstallArt() {
 
 export function AddArt() {
   return (
-    <svg className="art" viewBox="0 -14 320 248" aria-hidden="true">
-      <g data-drift="0.06">
+    <svg className="art" viewBox="0 0 320 220" aria-hidden="true">
       <Slab x={160} y={172} w={72} t={10} />
       <Slab x={160} y={154} w={72} t={10} />
       <Slab x={160} y={136} w={72} t={10} accent />
@@ -52,15 +49,13 @@ export function AddArt() {
         <circle className="dot" cx="244" cy="72" r="5" />
         <circle className="dot" cx="268" cy="38" r="5" />
       </g>
-      </g>
     </svg>
   );
 }
 
 export function AskArt() {
   return (
-    <svg className="art" viewBox="0 -14 320 248" aria-hidden="true">
-      <g data-drift="0.06">
+    <svg className="art" viewBox="0 0 320 220" aria-hidden="true">
       {/* the question */}
       <rect className="card" x="14" y="16" width="214" height="46" rx="23" />
       <circle className="glyph" cx="40" cy="38" r="8" />
@@ -82,7 +77,6 @@ export function AskArt() {
       <path className="rule" d="M224 146h60M224 158h50" />
       <path className="link" d="M90 184C150 196 176 152 218 152" />
       <circle className="accent-fill" cx="218" cy="152" r="4" />
-      </g>
     </svg>
   );
 }
