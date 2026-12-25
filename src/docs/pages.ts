@@ -38,7 +38,7 @@ export const PAGES: Page[] = [
     path: "/docs/install/",
     metaTitle: "Install a team server: Docker, Windows, Linux · RepoMemo",
     description: "Step by step: install a RepoMemo team server with containers, the Windows installer or a Linux archive, then finish the first sign-in.",
-    updated: "2026-12-23",
+    updated: "2026-12-25",
     title: "Install for a team",
     group: "Team server",
     summary: "Containers, the Windows installer or a direct install on Linux, then the first sign-in.",

@@ -1,4 +1,6 @@
+# Every crawler may read the site, those of AI search engines included.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://repomemo.com/sitemap.xml

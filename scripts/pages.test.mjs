@@ -25,6 +25,14 @@ test("every page has a name and a description of a length search results show", 
   for (const key of ["metaTitle", "description"]) assert.equal(new Set(PAGES.map((page) => page[key])).size, PAGES.length, `two pages share a ${key}`);
 });
 
+test("the FAQ is answered once each, in words an answer engine can quote alone", async () => {
+  const faq = readFileSync(new URL("../src/faq.ts", import.meta.url), "utf8");
+  const questions = [...faq.matchAll(/"([^"\n]+\?)",/g)].map((match) => match[1]);
+  assert.ok(questions.length >= 10);
+  assert.equal(new Set(questions).size, questions.length);
+  assert.equal(questions[0], "What is RepoMemo?");
+});
+
 test("links between documentation pages lead to a page and a section that exist", () => {
   const sections = new Set([...content.matchAll(/^ {4}id: "([a-z-]+)",$/gm)].map((match) => match[1]));
   for (const [, path, section] of content.matchAll(/href[=:] ?"(\/docs\/[a-z/-]*)(?:#([a-z-]+))?"/g)) {

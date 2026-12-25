@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.16 (2026-12-25)
+
+AI engines get an About page, llms.txt and Markdown pages
+
+### Added
+- `/about/`: what RepoMemo is, what works without AI, where data stays, what it runs on, its license and where to get help, as questions with direct answers, also in structured data (FAQ).
+- `llms.txt` with those facts and a link to every page, `llms-full.txt` with all of them in one file, and each page as Markdown beside it (`index.md`), named in the page's head.
+- Structured data for the software and its source code, and a support address on the organization.
+- A `Content-Signal` line in `robots.txt`: search and AI answers may use the site. Training is not stated.
+- The day each docs page was last changed, shown under it.
+
+### Checks
+- `npm run typecheck`, `npm test` and `npm run build` pass; the build stops if a page's Markdown has no heading. In headless Edge on the built files: the new page and the others open without errors.
+- Not run: the Pages workflow, a structured-data validator, and whether any AI engine reads or cites the files.
+- Not possible on GitHub Pages: `Link` headers and answering a request for Markdown at the page's own address.
+
 ## v0.1.15 (2026-12-25)
 
 The install page's fetch command copies as it reads

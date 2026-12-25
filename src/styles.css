@@ -65,6 +65,26 @@ header {
   justify-content: space-between;
 }
 
+.about {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.about-head {
+  padding: 16px 4px 0;
+}
+
+.about h2 {
+  font-size: 22px;
+}
+
+.about section a {
+  color: var(--color-accent);
+}
+
 .logo {
   width: auto;
   height: 44px;

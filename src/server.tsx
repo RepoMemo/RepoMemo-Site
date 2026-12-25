@@ -3,7 +3,8 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { App } from "./App";
 
-export { headOf, ROUTES, SITE } from "./seo";
+export { headOf, markdownOf, ROUTES, SITE } from "./seo";
+export { FAQ } from "./faq";
 
 export const render = (path: string) =>
   renderToString(

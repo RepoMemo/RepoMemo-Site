@@ -1,8 +1,9 @@
 import { AppleLogo, CheckCircle, DownloadSimple, IconContext, LinuxLogo, Moon, Sun, UploadSimple, UsersThree, WarningCircle, WindowsLogo } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import { About } from "./About";
 import { CopyButton } from "./CopyButton";
 import { Docs } from "./docs/Docs";
-import { pageAt } from "./docs/pages";
+import { pageAt, withSlash } from "./docs/pages";
 import { Features, Hero, Steps } from "./Landing";
 import { doc, github, repo } from "./links";
 import releaseData from "./release.json";
@@ -216,6 +217,7 @@ export function App({ url }: { url: string }) {
   const path = usePath(url);
   const page = pageAt(path);
   const home = path === "/" || path === "/index.html";
+  const about = withSlash(path) === "/about/";
   useReveal(path);
   // The built page is drawn light; the visitor's choice, already on <html>, is read once the page runs.
   const [dark, setDark] = useState(false);
@@ -252,8 +254,9 @@ export function App({ url }: { url: string }) {
           </button>
         </nav>
       </header>
-      <main tabIndex={-1}>{home ? <Home /> : page ? <Docs page={page} /> : <NotFound />}</main>
+      <main tabIndex={-1}>{home ? <Home /> : page ? <Docs page={page} /> : about ? <About /> : <NotFound />}</main>
       <footer>
+        <a href="/about/">About</a>
         <a href="/docs/">Documentation</a>
         <a href="/docs/install/">Team install</a>
         <a href={doc("LICENSE")}>MIT license</a>

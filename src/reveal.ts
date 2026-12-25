@@ -2,7 +2,7 @@
 // seen; landing.css does the fading, and does nothing with reduced motion or in print.
 import { useEffect, useLayoutEffect } from "react";
 
-const CONTENT = "main :is(.showcase, .sources, .section-title, .section-lead, .steps > li, .os, .pair, .tile, .team, .docs-page > section)";
+const CONTENT = "main :is(.showcase, .sources, .section-title, .section-lead, .steps > li, .os, .pair, .tile, .team, .docs-page > section, .about > section)";
 // Cards beside each other follow one another.
 const CARDS = ".steps > li, .os, .tile";
 

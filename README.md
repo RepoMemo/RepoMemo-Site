@@ -2,7 +2,7 @@
 
 The source of [repomemo.com](https://repomemo.com), the download page and documentation of [RepoMemo](https://github.com/winksen/RepoMemo): the personal edition's files with their SHA-256 and a way to check them, and guides to running a team server.
 
-**Current version:** `0.1.15` ([changelog](CHANGELOG.md))
+**Current version:** `0.1.16` ([changelog](CHANGELOG.md))
 
 ## How it gets its data
 
@@ -21,6 +21,10 @@ After publishing a release, run **Actions › Pages › Run workflow**, or wait 
 `npm run build` builds the site, builds it again for Node (`src/server.tsx`) and runs `scripts/prerender.mjs`, which writes every page as its own file with its content and head tags, plus `404.html` and `sitemap.xml`. GitHub Pages serves files only.
 
 Titles, descriptions and the day each docs page last changed are in `src/docs/pages.ts`, the home page's in `src/seo.ts`. Change the day when you change a page's content. `public/<key>.txt` is the IndexNow key the workflow sends; `public/og.png` is the picture shown when a link is shared.
+
+### AI engines
+
+The same build turns each page into Markdown (`scripts/markdown.mjs`) and writes `llms.txt` and `llms-full.txt`. The facts in them and on `/about/` are in `src/faq.ts`: change them there, and keep them to what RepoMemo's README, PRIVACY.md and SUPPORT.md say. `public/robots.txt` lets every crawler in; it says nothing about training, which is the owner's call (`ai-train=yes` or `no` on the `Content-Signal` line).
 
 To finish by hand, once: add `repomemo.com` to Google Search Console and Bing Webmaster Tools and submit `https://repomemo.com/sitemap.xml`.
 
