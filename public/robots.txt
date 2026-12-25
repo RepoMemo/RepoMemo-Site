@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://repomemo.com/sitemap.xml

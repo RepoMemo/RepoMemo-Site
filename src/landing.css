@@ -102,6 +102,11 @@ h1 {
   visibility: hidden;
 }
 
+.sizer::before,
+.word::before {
+  content: attr(data-word);
+}
+
 /* Every phrase starts where the slot does, so one that is leaving never passes over "Your". */
 .word {
   position: absolute;

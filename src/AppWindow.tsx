@@ -34,7 +34,7 @@ const HITS = [
 
 export function AppWindow() {
   return (
-    <div className="showcase">
+    <div className="showcase" data-nosnippet="">
       <div
         className="app"
         role="img"

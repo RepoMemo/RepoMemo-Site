@@ -9,8 +9,9 @@ function scrollToPlace(hash: string) {
   else window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-export function usePath() {
-  const [path, setPath] = useState(window.location.pathname);
+/** `url`: the address the page was drawn for. The build draws pages where there is no window. */
+export function usePath(url: string) {
+  const [path, setPath] = useState(url);
 
   useEffect(() => {
     // Opened at a place on a page: it is only there to scroll to once the page is drawn.

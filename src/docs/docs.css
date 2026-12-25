@@ -77,9 +77,17 @@
   margin: 4px 0;
 }
 
-.docs-group {
+.crumbs {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 4px 0;
   color: var(--color-accent);
   font-weight: 700;
+}
+
+.crumbs a {
+  color: inherit;
 }
 
 .docs h1 {

@@ -2,7 +2,7 @@
 
 The source of [repomemo.com](https://repomemo.com), the download page and documentation of [RepoMemo](https://github.com/winksen/RepoMemo): the personal edition's files with their SHA-256 and a way to check them, and guides to running a team server.
 
-**Current version:** `0.1.13` ([changelog](CHANGELOG.md))
+**Current version:** `0.1.14` ([changelog](CHANGELOG.md))
 
 ## How it gets its data
 
@@ -16,7 +16,13 @@ After publishing a release, run **Actions › Pages › Run workflow**, or wait 
 
 `src/docs/pages.ts` lists them: address, title and the file of the main repository each is written from. Their content is in `src/docs/content/`. Nothing is copied over automatically, so when a guide changes in the main repository, change the page here. A new page needs an entry in `pages.ts` and its sections in `src/docs/Docs.tsx`; `npm test` checks the links between pages.
 
-GitHub Pages serves files only, so the build writes `docs/…/index.html` for every page, and `404.html`.
+## Search engines
+
+`npm run build` builds the site, builds it again for Node (`src/server.tsx`) and runs `scripts/prerender.mjs`, which writes every page as its own file with its content and head tags, plus `404.html` and `sitemap.xml`. GitHub Pages serves files only.
+
+Titles, descriptions and the day each docs page last changed are in `src/docs/pages.ts`, the home page's in `src/seo.ts`. Change the day when you change a page's content. `public/<key>.txt` is the IndexNow key the workflow sends; `public/og.png` is the picture shown when a link is shared.
+
+To finish by hand, once: add `repomemo.com` to Google Search Console and Bing Webmaster Tools and submit `https://repomemo.com/sitemap.xml`.
 
 ## Work on it
 

@@ -16,6 +16,15 @@ test("every documentation address is one page, with or without its last slash", 
   }
 });
 
+test("every page has a name and a description of a length search results show", () => {
+  for (const { path, metaTitle, description, updated } of PAGES) {
+    assert.ok(metaTitle.length <= 60, `${path}: the title is ${metaTitle.length} characters`);
+    assert.ok(description.length >= 70 && description.length <= 160, `${path}: the description is ${description.length} characters`);
+    assert.match(updated, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  for (const key of ["metaTitle", "description"]) assert.equal(new Set(PAGES.map((page) => page[key])).size, PAGES.length, `two pages share a ${key}`);
+});
+
 test("links between documentation pages lead to a page and a section that exist", () => {
   const sections = new Set([...content.matchAll(/^ {4}id: "([a-z-]+)",$/gm)].map((match) => match[1]));
   for (const [, path, section] of content.matchAll(/href[=:] ?"(\/docs\/[a-z/-]*)(?:#([a-z-]+))?"/g)) {

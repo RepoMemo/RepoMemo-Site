@@ -57,7 +57,7 @@ export function Hero({ windows, github }: { windows: boolean; github: string }) 
     <section className="bare hero" aria-labelledby="hero-title">
       <HeroLines />
       <h1 id="hero-title">
-        Your <RotatingWords />
+        Your <RotatingWords />{" "}
         <br />
         on your own computer
       </h1>
@@ -98,7 +98,7 @@ export function Features() {
             <MagnifyingGlass size={20} aria-hidden /> Search all of it at once
           </h3>
           <p className="muted">By keyword with no model at all, and by meaning once you add one.</p>
-          <div className="visual" aria-hidden>
+          <div className="visual" aria-hidden data-nosnippet="">
             <div className="field">
               <MagnifyingGlass size={16} />
               retry limit
@@ -142,7 +142,7 @@ export function Features() {
             <Brain size={20} aria-hidden /> Keep what you learn
           </h3>
           <p className="muted">Memory cards hold a conclusion and stay linked to the evidence behind it.</p>
-          <div className="visual memory" aria-hidden>
+          <div className="visual memory" aria-hidden data-nosnippet="">
             <strong>Webhook retries stop at five</strong>
             <span className="muted">A dead endpoint must not fill the queue.</span>
             <div>

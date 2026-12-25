@@ -8,6 +8,7 @@ import { doc, github, repo } from "./links";
 import releaseData from "./release.json";
 import { useReveal } from "./reveal";
 import { usePath } from "./router";
+import { titleOf } from "./seo";
 
 type File_ = { name: string; os: string; label: string; size: number; url: string; sha256: string };
 type Release = { version: string; date: string; url: string; sumsUrl: string; files: File_[] };
@@ -31,7 +32,7 @@ function Downloads() {
       <p className="section-lead muted">
         {release ? (
           <>
-            Version <a href={release.url}>{release.version}</a>, published {new Date(release.date).toLocaleDateString("en", { dateStyle: "long" })}. The newest release
+            Version <a href={release.url}>{release.version}</a>, published {new Date(release.date).toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" })}. The newest release
             is the supported one: it gets the security fixes.
           </>
         ) : (
@@ -176,9 +177,6 @@ function Commands() {
   );
 }
 
-// As in index.html.
-const HOME_TITLE = "RepoMemo: download the personal edition";
-
 function Home() {
   return (
     <>
@@ -214,12 +212,14 @@ function NotFound() {
   );
 }
 
-export function App() {
-  const path = usePath();
+export function App({ url }: { url: string }) {
+  const path = usePath(url);
   const page = pageAt(path);
   const home = path === "/" || path === "/index.html";
   useReveal(path);
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  // The built page is drawn light; the visitor's choice, already on <html>, is read once the page runs.
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
   const toggle = () => {
     const theme = dark ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
@@ -227,17 +227,17 @@ export function App() {
     setDark(!dark);
   };
 
-  // The browser's tab names the page; the same names are in the pages' own files (vite.config.ts).
+  // The browser's tab names the page; the same names are in the pages' own files.
   useEffect(() => {
-    document.title = home ? HOME_TITLE : page ? `${page.title} · RepoMemo docs` : "Page not found · RepoMemo";
-  }, [home, page]);
+    document.title = titleOf(path);
+  }, [path]);
 
   return (
     <IconContext.Provider value={{ weight: "fill" }}>
       <header>
         <a className="home" href="/">
-          <img className="logo light-only" src="/RM-logofull.svg" alt="RepoMemo" />
-          <img className="logo dark-only" src="/RM-logofull-dark.svg" alt="RepoMemo" />
+          <img className="logo light-only" src="/RM-logofull.svg" alt="RepoMemo" width="212" height="44" />
+          <img className="logo dark-only" src="/RM-logofull-dark.svg" alt="RepoMemo" width="212" height="44" />
         </a>
         <nav>
           <a href="/#how">How it works</a>
@@ -254,6 +254,8 @@ export function App() {
       </header>
       <main tabIndex={-1}>{home ? <Home /> : page ? <Docs page={page} /> : <NotFound />}</main>
       <footer>
+        <a href="/docs/">Documentation</a>
+        <a href="/docs/install/">Team install</a>
         <a href={doc("LICENSE")}>MIT license</a>
         <a href={doc("PRIVACY.md")}>Privacy</a>
         <a href={doc("SECURITY.md")}>Security</a>

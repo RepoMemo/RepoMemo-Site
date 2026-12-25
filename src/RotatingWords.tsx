@@ -18,11 +18,9 @@ export function RotatingWords() {
       <span className="sr-only">{WORDS[0]},</span>
       <span className="rotator" aria-hidden="true">
         {/* Unseen, it gives the slot the size of the phrase in it, so the line stays centred with no gap. */}
-        <span className="sizer">{WORDS[index]},</span>
+        <span className="sizer" data-word={`${WORDS[index]},`} />
         {WORDS.map((word, i) => (
-          <span key={word} className={i === index ? "word current" : i === previous ? "word previous" : "word"}>
-            {word},
-          </span>
+          <span key={word} className={i === index ? "word current" : i === previous ? "word previous" : "word"} data-word={`${word},`} />
         ))}
       </span>
     </>

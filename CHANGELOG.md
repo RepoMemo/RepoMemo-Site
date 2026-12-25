@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.1.14 (2026-12-25)
+
+Search engines read every page, without running scripts
+
+### Added
+- Every page is pre-rendered to HTML at build time, with its content in it. Before, the file held only the loader.
+- Per page: title, description, canonical address, Open Graph and Twitter tags with a preview picture, and structured data (organization, site, page; article and breadcrumb on docs pages).
+- `sitemap.xml` with the day each page changed, `robots.txt`, raster icons, a breadcrumb on docs pages and docs links in the footer.
+- After a publish, the workflow tells Bing and the other IndexNow search engines which addresses there are.
+
+### Changed
+- The home page is titled "RepoMemo: private search for your code, docs and notes".
+- The headline reads as one phrase to search engines; the changing words are only drawn.
+- The made-up content in the drawings of the app is marked not to be quoted in search results.
+- Both tabs' commands are in the page, the unchosen one hidden.
+- Without scripts, the loader no longer covers the page.
+
+### Checks
+- `npm run typecheck`, `npm test` and `npm run build` pass; the build stops if a page does not have exactly one `<h1>`. In headless Edge on the built files: every address opens without errors, moving between pages does not reload, the dark theme and tabs work, and the pages read with scripts off.
+- Not run: the Pages workflow and its IndexNow step, a search engine's own validators, Firefox or Safari.
+
 ## v0.1.13 (2026-12-23)
 
 Documentation pages for running RepoMemo for a team

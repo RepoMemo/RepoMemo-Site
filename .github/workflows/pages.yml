@@ -54,3 +54,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Tells Bing and the other IndexNow search engines what was published. The key is public by design: it is
+      # the file of the same name on the site. Not on the daily run, which usually changes nothing.
+      - name: Tell search engines
+        if: github.event_name != 'schedule'
+        continue-on-error: true
+        env:
+          KEY: 77346a11a19853bda6f6d45581486bd2
+        run: |
+          urls=$(curl -fsS https://repomemo.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"repomemo.com\",\"key\":\"$KEY\",\"urlList\":$urls}"

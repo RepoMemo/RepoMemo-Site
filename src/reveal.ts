@@ -1,14 +1,17 @@
 // Content eases in the first time it is scrolled to. The hook marks what is waiting and then what has been
 // seen; landing.css does the fading, and does nothing with reduced motion or in print.
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 const CONTENT = "main :is(.showcase, .sources, .section-title, .section-lead, .steps > li, .os, .pair, .tile, .team, .docs-page > section)";
 // Cards beside each other follow one another.
 const CARDS = ".steps > li, .os, .tile";
 
+// The build draws the pages where there is no window, and React warns about a layout effect there.
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /** `path`: another page has other content to watch. */
 export function useReveal(path: string) {
-  useLayoutEffect(() => {
+  useBeforePaint(() => {
     const seen = new IntersectionObserver(
       (entries) => {
         for (const { isIntersecting, target } of entries) {

@@ -3,10 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RepoMemo: download the personal edition</title>
-    <meta name="description" content="Keep your technical knowledge on your own computer. Download RepoMemo's personal edition and check it against its SHA-256." />
+    <!--seo-->
+    <title>RepoMemo: private search for your code, docs and notes</title>
+    <meta name="description" content="RepoMemo keeps your repositories, documents and notes searchable on your own computer, with the source behind every answer. Open source, no account." />
     <link rel="canonical" href="https://repomemo.com/" />
+    <!--/seo-->
     <link rel="icon" href="/RM-logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/icon-512.png" />
+    <meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
     <script>
       // Light unless the visitor chose dark here before. Set here so the loader starts in the right theme.
       try {
@@ -34,6 +40,8 @@
       @keyframes ribbon { 0%, 38% { clip-path: inset(0 0 100% 0); opacity: 1; } 64%, 88% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { #loader g, #loader .ribbon { animation: none; } }
     </style>
+    <!-- Without scripts the loader would never leave, and the page is all there already. -->
+    <noscript><style>#loader { display: none; }</style></noscript>
   </head>
   <body>
     <div id="loader" aria-hidden="true">
@@ -44,7 +52,7 @@
         <path class="ribbon" d="M40.5 6.4 50 11.4 25 24.4V60.9L20.25 53.5 15.5 55.9V19.4Z" />
       </svg>
     </div>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -52,7 +52,11 @@ export function Docs({ page }: { page: Page }) {
       {/* A new page starts afresh: chosen tabs and opened rows are not carried over. */}
       <article className="docs-page" key={page.path}>
         <div className="docs-head">
-          <p className="docs-group">{page.group}</p>
+          <nav className="crumbs" aria-label="Breadcrumb">
+            {page.path === "/docs/" ? <span>Docs</span> : <a href="/docs/">Docs</a>}
+            <span aria-hidden="true">/</span>
+            <span>{page.group}</span>
+          </nav>
           <h1>{page.title}</h1>
           <p className="lead muted">{page.summary}</p>
         </div>

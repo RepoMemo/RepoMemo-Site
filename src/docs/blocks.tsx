@@ -30,7 +30,11 @@ export function Tabs({ label, tabs }: { label: string; tabs: [string, ReactNode]
           </button>
         ))}
       </div>
-      {tabs[chosen][1]}
+      {tabs.map(([name, body], index) => (
+        <div key={name} hidden={index !== chosen}>
+          {body}
+        </div>
+      ))}
     </div>
   );
 }
