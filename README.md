@@ -2,7 +2,7 @@
 
 The source of [repomemo.com](https://repomemo.com), the download page and documentation of [RepoMemo](https://github.com/winksen/RepoMemo): the personal edition's files with their SHA-256 and a way to check them, and guides to running a team server.
 
-**Current version:** `0.1.14` ([changelog](CHANGELOG.md))
+**Current version:** `0.1.15` ([changelog](CHANGELOG.md))
 
 ## How it gets its data
 

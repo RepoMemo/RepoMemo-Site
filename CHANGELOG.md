@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.15 (2026-12-25)
+
+The install page's fetch command copies as it reads
+
+### Fixed
+- On the team install page the command that fetches a release held a written `\n` between its two halves, in what was shown and in what "Copy" gave, so a shell would have refused it. It is two lines now.
+
+### Checks
+- `npm run typecheck`, `npm test` and `npm run build` pass, and the built page holds the command on two lines. The command itself was not run: there is no release for it to fetch.
+
 ## v0.1.14 (2026-12-25)
 
 Search engines read every page, without running scripts

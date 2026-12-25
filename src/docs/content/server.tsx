@@ -41,7 +41,7 @@ export const install: Section[] = [
               body: (
                 <>
                   <p>The script checks the archive against its checksums before it unpacks, and starts nothing.</p>
-                  <Code label="Fetch">{"curl -fsSL https://github.com/repomemo/repomemo/releases/latest/download/quickstart.sh |\\n  sh -s -- --dir repomemo\ncd repomemo"}</Code>
+                  <Code label="Fetch">{"curl -fsSL https://github.com/repomemo/repomemo/releases/latest/download/quickstart.sh |\n  sh -s -- --dir repomemo\ncd repomemo"}</Code>
                 </>
               ),
             },
