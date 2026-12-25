@@ -1,7 +1,8 @@
 // Day-to-day procedures, people and troubleshooting. From docs/RUNBOOK.md, docs/DEPLOYMENT.md,
-// docs/SECURITY_ADMIN.md, docs/ADMIN_GUIDE.md, docs/USER_GUIDE.md, docs/TEAM_ACCESS_OPERATIONS.md and
-// docs/TROUBLESHOOTING.md of RepoMemo.
-import { Browser, CheckCircle, Gear, Heartbeat, Key, Minus, Scroll, UserCircle, UsersThree, Wrench } from "@phosphor-icons/react";
+// docs/SECURITY_ADMIN.md, docs/ADMIN_GUIDE.md, docs/USER_GUIDE.md, docs/TEAM_ACCESS_OPERATIONS.md,
+// docs/TROUBLESHOOTING.md, docs/POSTGRESQL.md, docs/DIRECT_UPGRADE.md, docs/DEVELOPMENT_COMMANDS.md and
+// deploy/monitoring of RepoMemo.
+import { Browser, CheckCircle, Gear, Heartbeat, Key, Minus, Robot, Scroll, UserCircle, UsersThree, Wrench } from "@phosphor-icons/react";
 import { doc } from "../../links";
 import { Cards, Checks, Code, Note, Table, Tabs, Timeline, type Section } from "../blocks";
 
@@ -16,7 +17,7 @@ export const howTo: Section[] = [
           head={["Signal", "Healthy"]}
           rows={[
             [<code>/health</code>, "200, status ok, the version you expect, setup_required false"],
-            [<code>/health/ready</code>, "200. A 503 means the database does not answer"],
+            [<code>/health/ready</code>, "200. A 503 means the database does not answer. With an administrator's token, problems names what else is wrong"],
             [<code>status</code>, "Free disk above the floor, queues draining, a recent backup"],
             [<code>docker compose ps</code>, "Every service healthy"],
           ]}
@@ -48,10 +49,18 @@ export const howTo: Section[] = [
         <Code label="Back up now">{"repomemo-console backup create --yes\nrepomemo-console backup list"}</Code>
         <Checks
           items={[
-            <>Automatic every <code>REPOMEMO_BACKUP_INTERVAL_HOURS</code>; the last <code>REPOMEMO_BACKUP_KEEP</code> (7) are kept.</>,
+            <>
+              Containers back up every 24 hours. The Windows installer and a direct install do not back up by themselves until you set{" "}
+              <code>REPOMEMO_BACKUP_INTERVAL_HOURS</code>.
+            </>,
+            <>The last <code>REPOMEMO_BACKUP_KEEP</code> (7) are kept.</>,
             <>Set <code>REPOMEMO_BACKUP_COPY_DIR</code> to another disk or share, and each backup is copied there and checked.</>,
             <>Seal them with <code>REPOMEMO_BACKUP_KEY</code> if copies leave your control. Keep the key apart: without it they cannot be restored.</>,
             "Environment variables are not in a backup. Keep them in your configuration management.",
+            <>
+              On PostgreSQL, a backup needs <code>pg_dump</code> beside the server, of the database's version or later. A managed database's own backups hold the
+              database only: copy the stored files and <code>secret.key</code> as well.
+            </>,
           ]}
         />
         <Note warn>An unsealed backup holds the key file. Protect copies like the data itself.</Note>
@@ -66,11 +75,22 @@ export const howTo: Section[] = [
         <p>A restore never overwrites the running data. It makes a new environment beside it, and you choose when to attach it.</p>
         <Timeline
           items={[
-            { title: "Restore into a new environment", body: <Code label="Restore">{"repomemo-console backup restore backup-20261014-020000 restored-2026-10 --yes"}</Code> },
+            {
+              title: "Restore into a new environment",
+              body: <Code label="Restore (SQLite)">{"repomemo-console backup restore backup-20261014-020000 restored-2026-10 --yes"}</Code>,
+            },
             { title: "Attach it", body: <p>In <i>System › Settings › Environment</i>, or set <code>REPOMEMO_SERVER_DATA_DIR=restored-2026-10</code> and restart.</p> },
             { title: "Check it", body: <p>Sign in, compare the counts in <i>System › Overview</i> and run a search.</p> },
           ]}
         />
+        <p>
+          A backup made on PostgreSQL is restored from <i>System › Backups</i> into an empty database whose address you give; the console cannot. Where{" "}
+          <code>REPOMEMO_DATABASE_URL</code> is set, change it to that database when you attach the environment: the setting wins.
+        </p>
+        <p className="muted">
+          To lose less than a day's work, PostgreSQL can also archive every change and{" "}
+          <a href={doc("docs/POSTGRESQL.md")}>recover to a chosen minute</a>. Those steps have not been rehearsed on a RepoMemo server.
+        </p>
         <Note>Try a restore once, on a spare machine, before you need it.</Note>
       </>
     ),
@@ -83,6 +103,10 @@ export const howTo: Section[] = [
         <p>
           Back up first and copy the backup off the machine, then read the <i>Upgrading</i> notes of each version you skip in the{" "}
           <a href={doc("CHANGELOG.md")}>changelog</a>.
+        </p>
+        <p>
+          Before a new release changes the database, the server backs it up, and it does not start if the disk has no room for that backup.{" "}
+          <code>REPOMEMO_UPGRADE_BACKUP=false</code> turns this off.
         </p>
         <Tabs
           label="Install type"
@@ -97,8 +121,56 @@ export const howTo: Section[] = [
           against released images.
         </p>
         <Note warn>
-          A database change that has run is not undone. To go back, restore the pre-upgrade backup into a new environment and start the old release on it.
+          A database change that has run is not undone: an older release refuses the newer database. To go back, restore the pre-upgrade backup into a new
+          environment and start the old release on it.
         </Note>
+      </>
+    ),
+  },
+  {
+    id: "postgresql",
+    title: "Move to PostgreSQL",
+    body: (
+      <>
+        <p>
+          <code>migrate-db</code> copies an environment's database into an empty PostgreSQL database. Files, key and logs stay where they are, and the SQLite file
+          is only read. <a href={doc("docs/POSTGRESQL.md")}>Make the database first</a>, and put its address in a file.
+        </p>
+        <Timeline
+          items={[
+            {
+              title: "Look first",
+              body: (
+                <>
+                  <p>This changes nothing and can run while the server does. It lists every table with its rows, and what stands in the way.</p>
+                  <Code label="Dry run">{"export REPOMEMO_SERVER_DATA_DIR=main\nrepomemo-server migrate-db --to-file /etc/repomemo/database-url"}</Code>
+                </>
+              ),
+            },
+            {
+              title: "Back up, stop the server and copy",
+              body: (
+                <>
+                  <p>Every table is read back and compared with what was sent. If the copy is cut off, nothing is in the new database.</p>
+                  <Code label="Copy">{"repomemo-server migrate-db --to-file /etc/repomemo/database-url --copy"}</Code>
+                </>
+              ),
+            },
+            {
+              title: "Point the server at it",
+              body: (
+                <p>
+                  Set <code>REPOMEMO_DATABASE_URL_FILE</code> to that file, remove <code>REPOMEMO_DB_DIR</code> if it is set, and start. Compare{" "}
+                  <i>System › Overview</i> with what it showed before, open a file and run a search.
+                </p>
+              ),
+            },
+          ]}
+        />
+        <p className="muted">
+          Before anyone has worked on the new database, removing the setting takes you back. Work done on PostgreSQL is not copied back.
+        </p>
+        <Note warn>PostgreSQL support is in preview and has not been run on a real installation yet. Try the move on a copy first.</Note>
       </>
     ),
   },
@@ -106,14 +178,29 @@ export const howTo: Section[] = [
     id: "secrets",
     title: "Secrets",
     body: (
-      <Table
-        head={["Secret", "Protects", "If it changes"]}
-        rows={[
-          [<code>REPOMEMO_JWT_SECRET</code>, "Sessions and short-lived file links", "Everyone is signed out; nothing is lost"],
-          [<code>REPOMEMO_SECRET_KEY</code>, "Stored AI provider keys and repository tokens", "Enter each of them again"],
-          [<code>REPOMEMO_BACKUP_KEY</code>, "Sealed backups", <>Keep the old one in <code>REPOMEMO_BACKUP_KEY_PREVIOUS</code> until they are sealed again</>],
-        ]}
-      />
+      <>
+        <Table
+          head={["Secret", "Protects", "If it changes"]}
+          rows={[
+            [<code>REPOMEMO_JWT_SECRET</code>, "Sessions and short-lived file links", "Everyone is signed out; nothing is lost"],
+            [<code>REPOMEMO_SECRET_KEY</code>, "Stored AI provider keys and repository tokens", "Enter each of them again"],
+            [<code>REPOMEMO_BACKUP_KEY</code>, "Sealed backups", <>Keep the old one in <code>REPOMEMO_BACKUP_KEY_PREVIOUS</code> until they are sealed again</>],
+          ]}
+        />
+        <p className="muted">
+          A PostgreSQL address holds a password: give it as a file, with <code>REPOMEMO_DATABASE_URL_FILE</code>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "cut-off",
+    title: "Stop all cloud AI at once",
+    body: (
+      <p>
+        <i>System › Settings › AI › Cut off all cloud AI</i>. From the next request on, nothing goes to a model outside your network, in any workspace; models on
+        your network go on. Use it when a provider has an incident or a key has leaked, then replace the key and turn the switch off.
+      </p>
     ),
   },
   {
@@ -122,8 +209,9 @@ export const howTo: Section[] = [
     body: (
       <>
         <p>
-          <code>GET /v1/system/metrics</code> answers in OpenMetrics format to a token with the system scope. In containers, the <code>monitoring</code> profile adds
-          Prometheus.
+          <i>System › Overview</i> lists under <i>Needs attention</i> what the server found itself. <code>GET /v1/system/metrics</code> answers in OpenMetrics format
+          to a token with the system scope. In containers, the <code>monitoring</code> profile adds Prometheus with alert rules, and a Grafana dashboard at{" "}
+          <code>http://127.0.0.1:3000</code>. The dashboard has no sign-in: keep it on that machine. <a href={doc("deploy/monitoring/README.md")}>Set it up</a>.
         </p>
         <Table
           head={["Alert on", "When"]}
@@ -135,6 +223,10 @@ export const howTo: Section[] = [
             [<code>repomemo_indexing_queued</code>, "Not falling for an hour"],
           ]}
         />
+        <p className="muted">
+          These are the production guide's suggestions; the rules shipped with the profile have <a href={doc("deploy/monitoring/alerts.yml")}>their own limits</a>.
+          To see what a slow request waited for, <code>REPOMEMO_TRACES_URL</code> sends traces to an OpenTelemetry collector you run.
+        </p>
       </>
     ),
   },
@@ -154,6 +246,7 @@ export const people: Section[] = [
           { Icon: Gear, title: "System administrator", text: "Made in the first-run setup. Runs the server: users, settings, logs, backups, audit." },
           { Icon: UsersThree, title: "Organization and workspace admins", text: "Invite people, choose AI settings, link repositories." },
           { Icon: UserCircle, title: "Members and viewers", text: "Members add and change evidence, tasks and memory. Viewers read." },
+          { Icon: Robot, title: "Programs", text: "An account for a script or service: tokens, no password, and only what its role in a workspace allows." },
         ]}
       />
     ),
@@ -244,7 +337,16 @@ export const troubleshooting: Section[] = [
       <>
         <Cards
           items={[
-            { Icon: Wrench, title: "Check the settings", text: <>Run the server with <code>--check-config</code>: it says whether it can start, without serving.</> },
+            {
+              Icon: Wrench,
+              title: "Check the settings",
+              text: (
+                <>
+                  Run the server with <code>--check-config</code>: it says whether it can start, without serving. On PostgreSQL it also connects and names what is
+                  missing.
+                </>
+              ),
+            },
             { Icon: Heartbeat, title: "Ask for health", text: "/health names the version. /health/ready answers 200 when the database does." },
             { Icon: Scroll, title: "Read the log", text: "docker compose logs server, or System › Logs." },
           ]}
@@ -261,7 +363,10 @@ export const troubleshooting: Section[] = [
       ["… is reachable from other machines over plain HTTP", "The server listens on all interfaces without TLS.", "Put a front door before it, or on a network you trust set REPOMEMO_ALLOW_INSECURE_HTTP=true."],
       ["… is not writable", "A read-only mount, or a volume that belongs to another account.", "Give the service account write access (user 10001 in containers)."],
       ["… is full", "Less than 16 MiB free.", "Free space or use a larger volume."],
-      ["… it was written by a newer RepoMemo", "The database has a change this release does not know. Nothing was changed.", "Start the newer release, or restore a backup made before the upgrade."],
+      ["… it was written by a newer RepoMemo", "The database has a change this release does not know. Nothing was changed.", "Start the newer release, or restore a backup made before the upgrade. The message names one if the server made it."],
+      ["another RepoMemo server is using …", "Two servers were given the same data folder, or a move to PostgreSQL is copying while the server runs.", "Stop the other one, or set REPOMEMO_SERVER_DATA_DIR to another folder."],
+      ["REPOMEMO_DATABASE_URL and REPOMEMO_DB_DIR are both set", "PostgreSQL and a folder for SQLite are both given.", "Remove one of the two."],
+      ["REPOMEMO_DATABASE_URL belongs to one environment", "The database is named without the folder that keeps its files and key.", "Set REPOMEMO_SERVER_DATA_DIR as well."],
     ]),
   },
   {
@@ -284,7 +389,18 @@ export const troubleshooting: Section[] = [
       ["Uploads answer 507", "Free disk is under the floor.", "Free space or lower REPOMEMO_DISK_FLOOR_MB."],
       ["Uploads answer 413 workspace_full", "The workspace is at its allowance.", "Delete evidence or raise REPOMEMO_WORKSPACE_STORAGE_MB."],
       ["Uploads answer 503 uploads_busy", "Too many uploads are arriving together.", "The sender retries; or raise REPOMEMO_UPLOAD_INFLIGHT_MB."],
+      ["Requests answer 503 while the database is idle", "On PostgreSQL, the server has too few connections to it.", "Raise REPOMEMO_DATABASE_CONNECTIONS, and keep the database's max_connections above it."],
       ["Search is slow after a restart", "The first search in each workspace builds its vector index.", "Nothing: later searches are quick."],
     ]),
+  },
+  {
+    id: "help",
+    title: "Asking for help",
+    body: (
+      <p>
+        <i>System › Overview › Support bundle</i> saves one JSON file: the version, the settings, counts, the state of jobs and checks, and where in the code recent warnings
+        and errors came from. It holds no text, name or address from a workspace and no secret. Read it before you send it.
+      </p>
+    ),
   },
 ];

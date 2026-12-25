@@ -1,6 +1,6 @@
 // Install, the front door and scaling. From docs/QUICK_START.md, docs/DEPLOYMENT.md, docs/FRONT_DOORS.md,
-// deploy/proxies, deploy/direct, mindmap/technical/operations.md, mindmap/technical/performance.md and
-// mindmap/RELEASES_0.16.md of RepoMemo. Nothing here is more than those say.
+// deploy/proxies, deploy/direct, docs/POSTGRESQL.md, mindmap/technical/operations.md,
+// mindmap/technical/performance.md and mindmap/RELEASES_0.15.md of RepoMemo. Nothing here is more than those say.
 import { Browser, Cpu, HardDrive, HardDrives, Memory, Plugs, ShieldCheck, TreeStructure } from "@phosphor-icons/react";
 import { doc } from "../../links";
 import { Cards, Checks, Code, Flow, Note, Table, Tabs, Timeline, type Section } from "../blocks";
@@ -21,11 +21,21 @@ export const install: Section[] = [
           rows={[
             ["You need", "Docker with Compose v2, curl, tar", "A Linux (systemd) or Windows machine"],
             ["You get", "Server, web client, optional TLS and Office previews, each in its own locked-down container", "The server as a service that serves the web client, behind a front door you choose"],
+            [
+              "Database",
+              <>
+                PostgreSQL in the stack, or one SQLite file with <code className="flag">--sqlite</code>
+              </>,
+              "SQLite, or a PostgreSQL that is there already",
+            ],
             ["Upgrade", <code>deploy/upgrade.sh --version X.Y.Z</code>, "The new archive's installer; the old release stays"],
             ["Choose it when", "You already run containers, or want the least to maintain", "You cannot run containers, or want your own service manager"],
           ]}
         />
-        <p className="muted">Both run the same server and keep the same data. A direct install can move to containers later by restoring a backup.</p>
+        <p className="muted">
+          Both run the same server and keep the same data. A direct install on SQLite can move to containers later by restoring a backup into a stack made with{" "}
+          <code className="flag">--sqlite</code>.
+        </p>
       </>
     ),
   },
@@ -50,7 +60,9 @@ export const install: Section[] = [
               body: (
                 <>
                   <p>
-                    This writes <code>.env</code> with strong secrets. Keep a copy of <code>REPOMEMO_SECRET_KEY</code> somewhere safe.
+                    This writes <code>.env</code> with strong secrets and sets up a PostgreSQL beside the server. Keep a copy of{" "}
+                    <code>REPOMEMO_SECRET_KEY</code> somewhere safe. To keep the database in one SQLite file instead, add <code className="flag">--sqlite</code> (
+                    <code className="flag">-Sqlite</code> with <code>deploy\init.ps1</code>).
                   </p>
                   <Tabs
                     label="How the server is reached"
@@ -78,7 +90,8 @@ export const install: Section[] = [
         />
         <Note>
           Tried so far: locally built images on one Windows host. Pulling released images, the Let's Encrypt edge, upgrades and Office previews have not been run
-          against a published release.
+          against a published release. PostgreSQL support is in preview and has not been run on a real installation yet:{" "}
+          <a href="/docs/requirements/#database">which database</a>.
         </Note>
       </>
     ),
@@ -96,6 +109,10 @@ export const install: Section[] = [
           items={[
             <>Installs to <code>C:\Program Files\RepoMemo\server</code>, with data and new secrets in <code>C:\ProgramData\RepoMemo</code>.</>,
             "Registers and starts the service RepoMemo and adds a firewall rule for the port.",
+            <>
+              Keeps the database in SQLite. For a PostgreSQL that is there already, write its address as an administrator in{" "}
+              <code>C:\ProgramData\RepoMemo\database-url.txt</code> before the first install, and leave the file there.
+            </>,
             "Its last page opens the setup page and shows the setup code.",
             "A newer installer upgrades in place. Removing it leaves the data.",
           ]}
@@ -129,6 +146,9 @@ export const install: Section[] = [
               <>
                 <p>The installer makes the user, the folders and the settings file once, and is safe to run again.</p>
                 <Code label="Install">{"sudo sh service/install.sh --generate-secrets --start"}</Code>
+                <p>
+                  For a PostgreSQL that is there already, add <code>--database-url-file FILE</code>: a file whose only line is its address.
+                </p>
               </>
             ),
           },
@@ -170,7 +190,7 @@ export const install: Section[] = [
     body: (
       <Checks
         items={[
-          <>Look at <i>System › Overview</i>: the version, free disk and last backup.</>,
+          <>Look at <i>System › Overview</i>: the version, the database, free disk and last backup.</>,
           <>Check that <code>https://&lt;host&gt;/health</code> answers, and that a search finds a file you added.</>,
           <>
             <a href="/docs/how-to/#backup">Make the first backup</a> and copy it off the machine.
@@ -290,7 +310,10 @@ export const loadBalancing: Section[] = [
             [<code>GET /health/ready</code>, "200 when the database answers, 503 when it does not", "Load balancer and orchestrator probes"],
           ]}
         />
-        <p className="muted">Health checks, sign-in and the event streams are not counted in the limit on requests served at once.</p>
+        <p className="muted">
+          Asked with an administrator's token, <code>/health/ready</code> also names in <code>problems</code> what else needs attention, such as a full disk.
+          Health checks, sign-in and the event streams are not counted in the limit on requests served at once.
+        </p>
       </>
     ),
   },
@@ -339,12 +362,13 @@ export const scaling: Section[] = [
     body: (
       <>
         <p>
-          A team server is one process with its data in one folder, so you scale it by giving that machine more, and by setting its limits to match.
+          A team server is one process, so you scale it by giving its machine more, and by setting its limits to match. Its database is SQLite in the data folder,
+          or <a href="/docs/requirements/#database">PostgreSQL</a>, which can have a machine of its own.
         </p>
         <Cards
           items={[
             { Icon: Cpu, title: "Processors", text: "Indexing and previews use the most. As many documents are read at once as there are processors." },
-            { Icon: Memory, title: "Memory", text: "For documents being read, the meaning-search index and the database's page cache." },
+            { Icon: Memory, title: "Memory", text: "For documents being read, the meaning-search index and SQLite's page cache." },
             { Icon: HardDrive, title: "Disk", text: "Stored files, previews and backups. Uploads stop before the disk is full." },
           ]}
         />
@@ -358,7 +382,7 @@ export const scaling: Section[] = [
     body: (
       <>
         <p className="muted">
-          Set in <i>System › Settings</i> or the environment; <code>0</code> turns one off. Those marked † are environment only.
+          Set in <i>System › Settings</i> or the environment; <code>0</code> turns a limit off. Those marked † are environment only.
         </p>
         <Table
           head={["Setting", "Default", "What it limits"]}
@@ -370,19 +394,24 @@ export const scaling: Section[] = [
               ["AI_REQUESTS_PER_HOUR", "120", "Interactive AI, per person"],
               ["BACKGROUND_AI_PER_DAY", "2,000", "Embedding batches and image descriptions, per workspace"],
               ["UPLOADS_PER_HOUR", "600", "Uploads, per person"],
-              ["MAX_UPLOAD_MB", "10", "Size of one file"],
+              ["MAX_UPLOAD_MB †", "10", "Size of one file"],
               ["UPLOAD_INFLIGHT_MB †", "512", "Uploads arriving at the same time"],
               ["WORKSPACE_STORAGE_MB", "20,480", "Storage of one workspace"],
               ["WORKSPACES_PER_PERSON", "25", "Workspaces one person creates"],
               ["DISK_FLOOR_MB", "1,024", "Free disk below which uploads stop"],
               ["VECTOR_INDEX_MB", "512", "Memory for meaning search"],
-              ["SQLITE_CACHE_MB", "32", "Page cache of each read connection"],
-              ["SQLITE_MMAP_MB", "256", "Memory-mapped reads of each read connection"],
+              ["SQLITE_CACHE_MB", "32", "SQLite: page cache of each read connection"],
+              ["SQLITE_MMAP_MB", "256", "SQLite: memory-mapped reads of each read connection"],
               ["DOCUMENT_TIMEOUT_SECONDS", "60", "Time to read one document"],
               ["DOCUMENT_MEMORY_MB", "1,024", "Memory to read one document"],
             ] as const
           ).map(([name, value, what]) => [<code key="name">REPOMEMO_{name}</code>, value, what])}
         />
+        <p className="muted">
+          On PostgreSQL, <code>REPOMEMO_DATABASE_CONNECTIONS</code> † sets the connections for requests: twice the processors, between 8 and 32, unless set.
+          Background work has a third as many besides. Keep the database's <code>max_connections</code> above their sum, and give{" "}
+          <code>shared_buffers</code> a quarter of the memory of its machine.
+        </p>
       </>
     ),
   },
@@ -391,7 +420,7 @@ export const scaling: Section[] = [
     title: "What has been measured",
     body: (
       <>
-        <p>A workspace of 50,000 passages on a release build, at version 0.1.76. The machine was not recorded.</p>
+        <p>A workspace of 50,000 passages on a release build with SQLite, at version 0.1.76. The machine was not recorded. Nothing is measured on PostgreSQL yet.</p>
         <ul className="bars">
           {MEASURED.map(([name, measured, target]) => (
             <li key={name}>
@@ -423,12 +452,13 @@ export const scaling: Section[] = [
     body: (
       <>
         <p>
-          Running more than one server is <b>not possible today</b>. Do not start two on the same data folder, and do not put the database on a network share.
+          Running more than one server is <b>not possible today</b>. A second server on the same data folder refuses to start, two servers must not share a
+          PostgreSQL database, and a SQLite database does not belong on a network share.
         </p>
-        <p>The roadmap plans it, as web and worker processes around a shared database. None of this is in a release yet:</p>
+        <p>The roadmap plans it, as web and worker processes around a shared PostgreSQL database. None of this is in a release yet:</p>
         <Checks planned items={PLANNED} />
         <p className="muted">
-          Plans can change: <a href={doc("mindmap/RELEASES_0.16.md")}>the roadmap</a>.
+          Plans can change: <a href={doc("mindmap/RELEASES_0.15.md")}>the roadmap</a>.
         </p>
       </>
     ),

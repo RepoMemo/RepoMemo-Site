@@ -600,3 +600,8 @@ main:focus {
     translate: -50% 0;
   }
 }
+
+/* A command's option stays whole: it is not broken after its dashes. */
+.flag {
+  white-space: nowrap;
+}

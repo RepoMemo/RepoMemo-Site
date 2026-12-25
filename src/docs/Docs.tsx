@@ -68,7 +68,7 @@ export function Docs({ page }: { page: Page }) {
         ))}
         <p className="docs-source muted">
           Updated <time dateTime={page.updated}>{new Date(page.updated).toLocaleDateString("en", { dateStyle: "long", timeZone: "UTC" })}</time>. Written from{" "}
-          <a href={doc(page.source)}>{page.source}</a> and the guides it links, as of RepoMemo 0.13.7.
+          <a href={doc(page.source)}>{page.source}</a> and the guides it links, as of RepoMemo 0.13.90.
         </p>
         <div className="docs-pager">
           {previous && (

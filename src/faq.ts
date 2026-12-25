@@ -17,14 +17,17 @@ export const FAQ: [question: string, answer: string][] = [
   ],
   [
     "Is my data sent anywhere?",
-    "RepoMemo sends no telemetry and there is no account with the project. Your files, database, logs and backups stay on the server you run, or on your computer with the personal edition. Only what you set up leaves it, such as an AI provider or a mail server.",
+    "RepoMemo sends no telemetry and there is no account with the project. Your files, database, logs and backups stay on the server you run, or on your computer with the personal edition. Only what you set up leaves it, such as an AI provider, a mail server, or a database or file bucket hosted elsewhere.",
   ],
   ["What can I put into it?", "Notes, uploaded files and folders, Word, Excel and PowerPoint documents, PDFs, emails, images and git repositories."],
   [
     "What does it run on?",
     "The personal edition is for one person on Windows. A team server runs with Docker containers, as a Windows service from an installer, or directly on Linux, and people use it in a browser.",
   ],
-  ["Do I need a database server?", "No. RepoMemo keeps its data in SQLite by default, so there is no separate database to run."],
+  [
+    "Do I need a database server?",
+    "No. SQLite, a single file, is enough: the personal edition uses it, and so do a team server's Windows installer and direct install unless you give them a PostgreSQL. The container setup script adds a PostgreSQL beside the server unless you pass --sqlite. PostgreSQL support, version 15 or later, is in preview.",
+  ],
   [
     "Is there a download?",
     releaseData.release

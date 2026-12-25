@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.1.17 (2026-12-25)
+
+The docs describe RepoMemo 0.13.90, with PostgreSQL
+
+### Added
+- Requirements: SQLite or PostgreSQL, what a PostgreSQL of your own needs, and that PostgreSQL support is in preview.
+- How to run it: moving from SQLite to PostgreSQL, and cutting off all cloud AI.
+- Accounts for programs, the support bundle, the Grafana dashboard, stored files in a bucket, and new start errors.
+
+### Changed
+- The pages were written from 0.13.7 and said RepoMemo keeps its data in SQLite only. The container setup script now uses PostgreSQL unless `--sqlite` is given, and the pages and the FAQ say so.
+- Backups: containers make one every 24 hours; the Windows installer and a direct install make none until it is set. The page said they were automatic for all.
+- The server backs up before a new release changes the database.
+- The roadmap link for several servers leads to the 0.15 plan, where those rows are now.
+- `REPOMEMO_MAX_UPLOAD_MB` is marked as set in the environment only.
+
+### Checks
+- `npm run typecheck`, `npm test` and `npm run build` pass. The built pages were looked at in headless Edge, wide and narrow, with no console errors.
+- The facts were read from the guides and code of RepoMemo 0.13.90. None of its commands was run.
+
 ## v0.1.16 (2026-12-25)
 
 AI engines get an About page, llms.txt and Markdown pages
